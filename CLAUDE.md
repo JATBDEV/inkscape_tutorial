@@ -30,7 +30,7 @@ Nothing here was compiled or run; it comes from reading source.
   Learning Map / Laser Pre-flight dialogs (tutorial-welcome, tutorial-map, laser-preflight, src/tutorial/curriculum,
   preflight), toolbar lock badges, demo overlay, toast and title strip (src/tutorial/tool-decorator, canvas-layer,
   demo-runner, title-strip). Extra hooks: inkscape-application.cpp (start menu replaces stock StartScreen),
-  tool-toolbar.cpp, canvas-grid.cpp, desktop-widget.cpp.
+  tool-toolbar.cpp, canvas-grid.cpp, desktop-widget.cpp, file.cpp (note_saved for the "exported" check).
 
 ## 2. Build (Windows)
 
