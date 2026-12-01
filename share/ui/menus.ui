@@ -1231,6 +1231,25 @@
           <attribute name="target">Tutorial</attribute>
         </item>
         <item>
+          <attribute name="label" translatable="yes">TMR _Appearance...</attribute>
+          <attribute name="action">app.tmr-choose-look</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">TMR _Welcome</attribute>
+          <attribute name="action">win.dialog-open</attribute>
+          <attribute name="target">TutorialWelcome</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">TMR Learning _Map</attribute>
+          <attribute name="action">win.dialog-open</attribute>
+          <attribute name="target">TutorialMap</attribute>
+        </item>
+        <item>
+          <attribute name="label" translatable="yes">TMR _Laser Pre-flight</attribute>
+          <attribute name="action">win.dialog-open</attribute>
+          <attribute name="target">LaserPreflight</attribute>
+        </item>
+        <item>
           <attribute name="label" translatable="yes">Inkscape Manual</attribute>
           <attribute name="action">win.help-url-manual</attribute>
         </item>

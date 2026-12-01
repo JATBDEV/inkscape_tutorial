@@ -27,7 +27,7 @@ ninja -C "$BUILD" install
 # (e.g. libz, libx264). Copy every missing dependency of every installed binary.
 for _ in 1 2 3; do
   find "$PREFIX" -name '*.exe' -o -name '*.dll' -o -name '*.pyd' | while read -r f; do
-    ldd "$f" 2>/dev/null | awk '/=> \/ucrt64\/bin\// {print $3}'
+    ldd "$f" 2>/dev/null | awk '/=> \/ucrt64\/bin\// {print $3}' || true  # some files are not PE binaries
   done | sort -u | while read -r dll; do
     [ -f "$PREFIX/bin/$(basename "$dll")" ] || cp -v "$dll" "$PREFIX/bin/"
   done

@@ -63,6 +63,9 @@ static const std::vector<std::vector<Glib::ustring>> raw_data_dialogs =
     {"win.dialog-open('Trace')",              N_("Open Trace"),                SECTION,  N_("Create one or more paths from a bitmap by tracing it")                                   },
     {"win.dialog-open('Transform')",          N_("Open Transform"),            SECTION,  N_("Precisely control objects' transformations")                                             },
     {"win.dialog-open('Tutorial')",           N_("Open Tutorial"),             SECTION,  N_("Step-by-step lessons that unlock tools as you learn")                                     },  // TMR
+    {"win.dialog-open('TutorialWelcome')",    N_("Open TMR Welcome"),          SECTION,  N_("Choose a learning pathway and the machine you will use")                                 },  // TMR
+    {"win.dialog-open('TutorialMap')",        N_("Open Learning Map"),         SECTION,  N_("See every module, what is done and what opens next")                                     },  // TMR
+    {"win.dialog-open('LaserPreflight')",     N_("Open Laser Pre-flight"),     SECTION,  N_("Check a drawing is ready for the laser, then sign off and export")                       },  // TMR
     {"win.dialog-open('UndoHistory')",        N_("Open Undo History"),         SECTION,  N_("Undo History")                                                                           },
     {"win.dialog-open('XMLEditor')",          N_("Open XML Editor"),           SECTION,  N_("View and edit the XML tree of the document")                                             },
     {"app.preferences",                       N_("Open Preferences"),          SECTION,  N_("Edit global Inkscape preferences")                                                       },

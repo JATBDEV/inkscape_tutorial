@@ -37,6 +37,7 @@
 #include "selection.h"
 #include "display/control/canvas-item-guideline.h"
 #include "page-manager.h"
+#include "tutorial/canvas-layer.h" // TMR tutorial mode
 
 #include "io/resource.h"
 #include "object/sp-grid.h"
@@ -76,6 +77,7 @@ CanvasGrid::CanvasGrid(SPDesktopWidget *dtw)
     _canvas_overlay.add(*_canvas);
     _canvas_overlay.add_overlay(_command_palette->get_base_widget());
     _canvas_overlay.add_overlay(*_notice);
+    Inkscape::Tutorial::CanvasLayer::attach(_canvas_overlay, _dtw); // TMR tutorial mode: toast, unlock, demo
 
     // Horizontal Ruler
     _hruler = std::make_unique<Inkscape::UI::Widget::Ruler>(Gtk::ORIENTATION_HORIZONTAL);

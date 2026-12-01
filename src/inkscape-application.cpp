@@ -106,6 +106,7 @@
 #include "ui/dialog/dialog-manager.h"     // Save state
 #include "ui/dialog/font-substitution.h"  // Warn user about font substitution.
 #include "ui/dialog/startup.h"
+#include "ui/dialog/tmr-start-menu.h"  // TMR: "Choose how it looks" start menu
 #include "ui/interface.h"                 // sp_ui_error_dialog
 #include "ui/shortcuts.h"           // Shortcuts... init
 #include "ui/tools/shortcuts.h"
@@ -694,6 +695,7 @@ InkscapeApplication::InkscapeApplication()
     add_actions_selection_object(this);     // actions for selected objects
     add_actions_text(this);                 // actions for Text
     add_actions_tutorial(this);             // actions for opening tutorials (with GUI only)
+    add_actions_tmr_look(this);             // TMR: app.tmr-choose-look (Help > TMR Appearance)
     add_actions_transform(this);            // actions for transforming selected objects
     add_actions_window(this);               // actions for windows
 
@@ -1041,12 +1043,7 @@ InkscapeApplication::on_startup()
     if (_with_gui && !_use_pipe && !_use_command_line_argument && gtk_app()) {
         // Migrate settings first; see ui/dialog/startup.cpp
         Inkscape::UI::Dialog::StartScreen::migrate_settings();
-        auto prefs = Inkscape::Preferences::get();
-        if (prefs->getBool("/options/boot/showsplash", true)) {
-            _start_screen = std::make_unique<Inkscape::UI::Dialog::StartScreen>();
-            gtk_app()->add_window(*_start_screen); // Must be before _start_screen->show_now(). See #5740
-            _start_screen->show_now();
-        }
+        // TMR fork: no stock splash/StartScreen. Our start menu is shown from on_activate().
     }
 
 #if defined(GDK_WINDOWING_X11)
@@ -1116,7 +1113,6 @@ InkscapeApplication::on_activate()
 #endif
 
     std::string output;
-    auto prefs = Inkscape::Preferences::get();
 
     // Create new document, either from pipe or from template.
     SPDocument *document = nullptr;
@@ -1129,22 +1125,12 @@ InkscapeApplication::on_activate()
         document = document_open (s);
         output = "-";
 
-    } else if (_with_gui && !_use_command_line_argument && gtk_app()
-            && prefs->getBool("/options/boot/showwelcome", true)) {
-        // Show welcome screen. Instantiate start screen if it hasn't yet.
-        if (!_start_screen) {
-            _start_screen = std::make_unique<Inkscape::UI::Dialog::StartScreen>();
-        }
-        if (!_start_screen->is_welcome_instantiated()) {
-            _start_screen->setup_welcome();
-            _start_screen->run(); // Blocks until document selected
-            document = _start_screen->get_document();
-            startup_close();
-        }
-        if (!document) {
-            return;
-        }
     } else {
+        // TMR fork: show "Choose how it looks" instead of the stock StartScreen,
+        // unless the learner ticked "Remember my choice".
+        if (_with_gui && !_use_command_line_argument && gtk_app()) {
+            Inkscape::UI::Dialog::TmrStartMenu::show_on_launch();
+        }
         // Create a blank document from template
         document = document_new();
         startup_close();

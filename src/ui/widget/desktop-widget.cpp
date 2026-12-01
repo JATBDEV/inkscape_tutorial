@@ -45,6 +45,7 @@
 #include "inkscape-window.h"
 #include "object/sp-image.h"
 #include "object/sp-namedview.h"
+#include "tutorial/title-strip.h" // TMR tutorial mode
 #include "ui/builder-utils.h"
 #include "ui/dialog/dialog-container.h"
 #include "ui/dialog/dialog-multipaned.h"
@@ -113,6 +114,9 @@ SPDesktopWidget::SPDesktopWidget(InkscapeWindow *inkscape_window, SPDocument *do
     _top_toolbars = Gtk::make_managed<Gtk::Grid>();
     _top_toolbars->set_name("TopToolbars");
     Inkscape::UI::pack_end(*this, *_top_toolbars, false, true);
+
+    /* TMR tutorial mode: branded strip above the tool controls */
+    Inkscape::UI::pack_end(*this, *Gtk::make_managed<Inkscape::Tutorial::TitleStrip>(), false, true);
 
     /* Toolboxes */
     tool_toolbars = Gtk::make_managed<Inkscape::UI::Toolbar::Toolbars>();

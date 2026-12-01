@@ -33,6 +33,9 @@
 #include "ui/dialog/dialog-data.h"
 #include "tutorial/tutorial-manager.h"  // TMR tutorial mode
 #include "ui/dialog/tutorial-panel.h"
+#include "ui/dialog/tutorial-welcome.h"  // TMR
+#include "ui/dialog/tutorial-map.h"      // TMR
+#include "ui/dialog/laser-preflight.h"   // TMR
 #include "ui/dialog/dialog-multipaned.h"
 #include "ui/dialog/dialog-notebook.h"
 #include "ui/dialog/dialog-window.h"
@@ -153,6 +156,9 @@ std::unique_ptr<DialogBase> DialogContainer::dialog_factory(Glib::ustring const 
     else if (dialog_type == "UndoHistory")        return std::make_unique<UndoHistory>();
     else if (dialog_type == "XMLEditor")          return std::make_unique<XmlTree>();
     else if (dialog_type == "Tutorial")           return std::make_unique<TutorialPanel>();  // TMR
+    else if (dialog_type == "TutorialWelcome")    return std::make_unique<TutorialWelcome>();  // TMR
+    else if (dialog_type == "TutorialMap")        return std::make_unique<TutorialMap>();  // TMR
+    else if (dialog_type == "LaserPreflight")     return std::make_unique<LaserPreflight>();  // TMR
 #if WITH_GSPELL
     else if (dialog_type == "Spellcheck")         return std::make_unique<SpellCheck>();
 #endif

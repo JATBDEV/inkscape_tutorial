@@ -2,6 +2,7 @@
 schema: 1
 id: xtool-p2
 name: xTool P2
+kind: CO2 laser    # shown under the name on the Welcome screen
 bed_mm: [600, 300]
 cut:    {stroke: "#ff0000", stroke_name: red,  max_width_mm: 0.1}
 score:  {stroke: "#0000ff", stroke_name: blue, max_width_mm: 0.1}

@@ -537,6 +537,7 @@ bool TutorialPanel::on_tick()
     switch (m.tick(getDesktop())) {
         case Result::Pass:
             _step_ok = true;
+            m.notify_step_passed(); // canvas toast
             set_status(true, "Step " + std::to_string(step + 1) + " done. Nice one!");
             _next_btn.set_label(next_name + " →");
             _next_btn.set_sensitive(true);
@@ -580,7 +581,9 @@ void TutorialPanel::on_demo()
     auto lesson = m.current();
     if (!lesson || m.current_finished()) return;
     auto const &demos = lesson->steps[m.current_step()].demos;
-    if (demos.empty() || !m.run_demo(demos.front(), getDesktop())) {
+    std::string all; // several "- Demo:" lines run as one demo, like "a; b; c"
+    for (auto const &d : demos) all += (all.empty() ? "" : "; ") + d;
+    if (demos.empty() || !m.run_demo(all, getDesktop())) {
         set_status(false, "Can't run the demo on this drawing. Was the object renamed or deleted?");
     }
 }

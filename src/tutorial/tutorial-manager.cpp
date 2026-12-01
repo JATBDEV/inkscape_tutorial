@@ -44,6 +44,7 @@
 #include "object/sp-text.h"
 #include "ui/dialog/dialog-container.h"
 #include "ui/dialog/dialog-manager.h"
+#include "tutorial/demo-runner.h"
 #include "util/units.h"
 #include "xml/node.h"
 #include "xml/repr.h"
@@ -408,11 +409,12 @@ void Manager::advance()
     if (!lesson || current_finished()) return;
     ++_step;
     _dialogs_seen.clear();
-    if (current_finished()) {
-        _completed.insert(lesson->id);
-    }
+    bool first_time = current_finished() && _completed.insert(lesson->id).second;
     save_progress();
     _changed.emit();
+    if (first_time) {
+        _lesson_completed.emit(lesson->id, lesson->unlocks); // canvas unlock callout
+    }
 }
 
 void Manager::back()
@@ -423,6 +425,35 @@ void Manager::back()
     _dialogs_seen.clear();
     save_progress();
     _changed.emit();
+}
+
+Lesson const *Manager::unlocking_lesson(std::string const &friendly) const
+{
+    for (auto const &l : _lessons) {
+        if (std::find(l.unlocks.begin(), l.unlocks.end(), friendly) != l.unlocks.end()) return &l;
+    }
+    return nullptr;
+}
+
+int Manager::lessons_until(Lesson const &lesson) const
+{
+    if (completed(lesson.id)) return 0;
+    int n = 0;
+    for (auto const &l : _lessons) {
+        if (!completed(l.id)) ++n;
+        if (l.id == lesson.id) break;
+    }
+    return n;
+}
+
+void Manager::notify_step_passed()
+{
+    auto lesson = current();
+    if (!lesson || current_finished()) return;
+    if (_passed_lesson == lesson->id && _passed_step == _step) return;
+    _passed_lesson = lesson->id;
+    _passed_step = _step;
+    _step_passed.emit(_step);
 }
 
 Lesson const *Manager::next_lesson() const
@@ -527,8 +558,8 @@ std::string Manager::locked_message(std::string const &friendly, std::string con
 
 bool Manager::check_tool(Glib::ustring const &inkscape_tool, SPDesktop *desktop)
 {
-    if (!enabled() || inkscape_tool == "Select") {
-        return true; // Select is the fallback tool and must never be locked.
+    if (!enabled() || inkscape_tool == "Select" || _demo_running) {
+        return true; // Select is the fallback tool and must never be locked; demos may use any tool.
     }
     auto info = tool_by_target("tool", inkscape_tool.raw());
     if (info && unlocked(info->name)) {
@@ -739,32 +770,19 @@ Result Manager::tick(SPDesktop *desktop)
 
 bool Manager::run_demo(std::string const &demo, SPDesktop *desktop)
 {
-    // Only one form so far: "set <id> <css-property> <value>"
-    auto words = split_words(demo);
-    if (words.size() != 4 || words[0] != "set" || !desktop || _demo_running) {
+    // "set <id> <css-property> <value>", "tool <name>", "select <id>", joined with ";".
+    // Ring, ghost cursor and controls are drawn by tutorial/canvas-layer; the drawing is restored after.
+    if (!desktop || _demo_running) {
         return false;
     }
-    auto doc = desktop->getDocument();
-    auto obj = doc ? doc->getObjectById(words[1]) : nullptr;
-    if (!obj || !obj->getRepr()) {
-        return false;
-    }
-    auto css = sp_repr_css_attr_new();
-    sp_repr_css_set_property(css, words[2].c_str(), words[3].c_str());
-    sp_repr_css_change(obj->getRepr(), css, "style");
-    sp_repr_css_attr_unref(css);
-    DocumentUndo::done(doc, "Tutorial demo", "");
-    _demo_running = true;
+    return DemoRunner::get().start(demo, desktop);
+}
+
+void Manager::set_demo_running(bool on)
+{
+    if (_demo_running == on) return;
+    _demo_running = on;
     _changed.emit();
-    // Show the result for a moment, then undo it so the learner does it themselves.
-    Glib::signal_timeout().connect_once(
-        [this, doc] {
-            DocumentUndo::undo(doc);
-            _demo_running = false;
-            _changed.emit();
-        },
-        2500);
-    return true;
 }
 
 } // namespace Inkscape::Tutorial

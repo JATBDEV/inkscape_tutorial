@@ -56,6 +56,9 @@ std::map<std::string, DialogData> const &get_dialog_data()
     {"Trace",              {_("_Trace Bitmap"),         INKSCAPE_ICON("bitmap-trace"),                DialogData::Basic,          ScrollProvider::NOPROVIDE }},
     {"Transform",          {_("Transfor_m"),            INKSCAPE_ICON("dialog-transform"),            DialogData::Basic,          ScrollProvider::NOPROVIDE }},
     {"Tutorial",           {_("_Tutorial"),             INKSCAPE_ICON("help-contents"),               DialogData::Basic,          ScrollProvider::NOPROVIDE }},  // TMR
+    {"TutorialWelcome",    {_("TMR _Welcome"),          INKSCAPE_ICON("help-contents"),               DialogData::Basic,          ScrollProvider::NOPROVIDE }},  // TMR
+    {"TutorialMap",        {_("TMR Learning _Map"),     INKSCAPE_ICON("document-resources"),          DialogData::Basic,          ScrollProvider::NOPROVIDE }},  // TMR
+    {"LaserPreflight",     {_("Laser _Pre-flight"),     INKSCAPE_ICON("document-export"),             DialogData::Basic,          ScrollProvider::NOPROVIDE }},  // TMR
     {"UndoHistory",        {_("Undo _History"),         INKSCAPE_ICON("edit-undo-history"),           DialogData::Basic,          ScrollProvider::NOPROVIDE }},
     {"XMLEditor",          {_("_XML Editor"),           INKSCAPE_ICON("dialog-xml-editor"),           DialogData::Advanced,       ScrollProvider::NOPROVIDE }},
 #if WITH_GSPELL

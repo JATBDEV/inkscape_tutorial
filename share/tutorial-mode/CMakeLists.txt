@@ -4,3 +4,5 @@
 
 install(FILES lessons.xml DESTINATION ${INKSCAPE_SHARE_INSTALL}/tutorial-mode COMPONENT inkscape)
 install(DIRECTORY media DESTINATION ${INKSCAPE_SHARE_INSTALL}/tutorial-mode COMPONENT inkscape)
+# Preview thumbnails for the "Choose how it looks" start menu (exported from pen.dev).
+install(DIRECTORY looks DESTINATION ${INKSCAPE_SHARE_INSTALL}/tutorial-mode COMPONENT inkscape)

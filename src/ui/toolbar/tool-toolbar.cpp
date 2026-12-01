@@ -37,6 +37,7 @@
 #include "ui/util.h"
 #include "ui/widget/popover-menu.h"
 #include "ui/widget/popover-menu-item.h"
+#include "tutorial/tool-decorator.h" // TMR tutorial mode
 #include "widgets/spw-utilities.h" // Find action target
 
 namespace Inkscape::UI::Toolbar {
@@ -56,6 +57,7 @@ ToolToolbar::ToolToolbar(InkscapeWindow *window)
     }
 
     attachHandlers(builder, window);
+    Inkscape::Tutorial::ToolDecorator::attach(*tool_toolbar); // TMR tutorial mode: lock badges, NEW tags
 
     UI::pack_start(*this, *tool_toolbar, true, true);
 

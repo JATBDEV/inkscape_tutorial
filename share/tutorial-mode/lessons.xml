@@ -22,6 +22,35 @@
   <tool name="inset" kind="command" action="win.path-inset"/>
   <tool name="dynamic-offset" kind="command" action="win.path-offset-dynamic"/>
   <tool name="select-all-in-all-layers" kind="command" action="win.select-all-layers"/>
+  <curriculum title="Inkscape Curriculum">
+    <cmodule id="F1" title="Meet the canvas" track="foundations"/>
+    <cmodule id="F2" title="Shapes and selection" track="foundations" prereq="F1"/>
+    <cmodule id="F3" title="Colour and stroke" track="foundations" prereq="F2"/>
+    <cmodule id="F4" title="Arrange" track="foundations" prereq="F3"/>
+    <cmodule id="L1" title="Laser file prep" track="laser" prereq="F3"/>
+    <cmodule id="L2" title="Fit and joints" track="laser" prereq="L1 I2"/>
+    <cmodule id="L3" title="Engraving" track="laser" prereq="L2 I4"/>
+    <cmodule id="L4" title="Production" track="laser" prereq="L3"/>
+    <cmodule id="V1" title="Weeding-friendly design" track="vinyl" prereq="F4 I2 T2"/>
+    <cmodule id="V2" title="Print-ready" track="vinyl" prereq="V1"/>
+    <cmodule id="I1" title="Paths" track="illustration" prereq="F4"/>
+    <cmodule id="I2" title="Path operations" track="illustration" prereq="I1"/>
+    <cmodule id="I3" title="Gradients and effects" track="illustration" prereq="I2"/>
+    <cmodule id="I4" title="Trace and clean" track="illustration" prereq="I3"/>
+    <cmodule id="T1" title="Text basics" track="type" prereq="F4"/>
+    <cmodule id="T2" title="Text on paths and shapes" track="type" prereq="T1"/>
+    <cmodule id="X1" title="Symbols and clones" track="advanced" prereq="L4 V2 I4 T2"/>
+    <cmodule id="X2" title="Extensions" track="advanced" prereq="X1"/>
+    <cmodule id="X3" title="Under the hood" track="advanced" prereq="X2"/>
+    <cmodule id="X4" title="Colour and export" track="advanced" prereq="X3"/>
+    <cmodule id="X5" title="Workflow" track="advanced" prereq="X4"/>
+    <cmodule id="CAP" title="Capstone" track="advanced" prereq="X5"/>
+    <pathway id="first-steps" title="First steps" blurb="Never used a drawing app? Start here." modules="F1 F2 F3 F4"/>
+    <pathway id="laser-induction" title="Laser induction" blurb="Everything you need before booking the laser." note="Staff sign-off required at end of L1" modules="F1 F2 F3 L1"/>
+    <pathway id="junior" title="Junior" blurb="Shorter lessons for ages 8 to 13." variant="junior" modules="F1 F2 F3 F4"/>
+    <pathway id="full" title="Full curriculum" blurb="Every module, at your own pace." all="true"/>
+  </curriculum>
+  <machine id="xtool-p2" name="xTool P2" kind="CO2 laser" bed_w_mm="600" bed_h_mm="300" cut_stroke="#ff0000" cut_name="red" cut_max_mm="0.1" score_stroke="#0000ff" score_name="blue" score_max_mm="0.1" engrave_fill="#000000" kerf_mm="0.15" min_feature_mm="1" export="SVG"/>
   <module id="L1" title="Laser file prep" machine="xTool P2">
     <lesson id="L1-01-set-up-document" title="Set up the document" minutes="5">
       <unlock name="document-properties"/>

@@ -23,8 +23,9 @@ modules:
   X4: {title: Colour and export,      track: advanced,    prereq: [X3]}
   X5: {title: Workflow,               track: advanced,    prereq: [X4]}
   CAP: {title: Capstone,              track: advanced,    prereq: [X5]}
+# title and blurb are shown on the Welcome screen pathway cards.
 pathways:
-  first-steps:     {modules: [F1, F2, F3, F4]}
-  laser-induction: {modules: [F1, F2, F3, L1], note: "Staff sign-off required at end of L1"}
-  junior:          {modules: [F1, F2, F3, F4], variant: junior}
-  full:            {modules: all}
+  first-steps:     {title: First steps, blurb: "Never used a drawing app? Start here.", modules: [F1, F2, F3, F4]}
+  laser-induction: {title: Laser induction, blurb: "Everything you need before booking the laser.", modules: [F1, F2, F3, L1], note: "Staff sign-off required at end of L1"}
+  junior:          {title: Junior, blurb: "Shorter lessons for ages 8 to 13.", modules: [F1, F2, F3, F4], variant: junior}
+  full:            {title: Full curriculum, blurb: "Every module, at your own pace.", modules: all}

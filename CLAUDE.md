@@ -26,7 +26,11 @@ Nothing here was compiled or run; it comes from reading source.
   + factory), dialog-data.cpp, actions-dialogs.cpp, ui/CMakeLists.txt, src/CMakeLists.txt, share/CMakeLists.txt,
   menus.ui (Help item), default-dialog-state.ini (docks Tutorial), root CMakeLists.txt (version suffix).
 - Lessons: tutorial/lessons (Markdown+YAML) -> tutorial/lessons2xml.py -> share/tutorial-mode/lessons.xml.
-- Pending patches from parallel builders: tutorial/patches/*.patch (start menu + themes, screens, canvas UI).
+- Also in the fork: TMR start menu + TMR-Light/Dark GTK themes (tmr-start-menu, share/themes/TMR-*), Welcome /
+  Learning Map / Laser Pre-flight dialogs (tutorial-welcome, tutorial-map, laser-preflight, src/tutorial/curriculum,
+  preflight), toolbar lock badges, demo overlay, toast and title strip (src/tutorial/tool-decorator, canvas-layer,
+  demo-runner, title-strip). Extra hooks: inkscape-application.cpp (start menu replaces stock StartScreen),
+  tool-toolbar.cpp, canvas-grid.cpp, desktop-widget.cpp.
 
 ## 2. Build (Windows)
 

@@ -119,9 +119,11 @@ public:
     Result tick(SPDesktop *desktop);
     Result evaluate(Check const &check, SPDesktop *desktop);
 
-    /// Run a step's demo ("set <id> <property> <value>"), undone after a pause.
+    /// Run a step's demo ("set <id> <property> <value>; tool <name>; select <id>"), see tutorial/demo-runner.h.
+    /// The drawing is put back afterwards.
     bool run_demo(std::string const &demo, SPDesktop *desktop);
     bool demo_running() const { return _demo_running; }
+    void set_demo_running(bool on); // called by DemoRunner
 
     // Gates used by upstream code. Return true when allowed.
     bool check_tool(Glib::ustring const &inkscape_tool, SPDesktop *desktop);
@@ -131,7 +133,25 @@ public:
     std::string friendly_label(std::string const &friendly) const;
     std::vector<std::string> unlocks_of(Lesson const &lesson) const { return lesson.unlocks; }
 
+    // Queries for the tool bar, canvas layer and title strip (tutorial/tool-decorator, canvas-layer).
+    ToolInfo const *tool_info(std::string const &friendly) const { return tool_by_name(friendly); }
+    ToolInfo const *tool_for_target(std::string const &kind, std::string const &target) const
+    {
+        return tool_by_target(kind, target);
+    }
+    /// First lesson (in course order) that unlocks @a friendly, or nullptr.
+    Lesson const *unlocking_lesson(std::string const &friendly) const;
+    /// Lessons still to finish up to and including @a lesson (0 if it is done).
+    int lessons_until(Lesson const &lesson) const;
+
+    /// The panel saw the current step pass. Emits signal_step_passed() once per step.
+    void notify_step_passed();
+
     sigc::signal<void()> &signal_changed() { return _changed; }
+    /// Step index (0-based) that just passed in the current lesson.
+    sigc::signal<void(int)> &signal_step_passed() { return _step_passed; }
+    /// A lesson was completed for the first time, with what it unlocks.
+    sigc::signal<void(std::string, std::vector<std::string>)> &signal_lesson_completed() { return _lesson_completed; }
 
 private:
     Manager();
@@ -153,7 +173,11 @@ private:
     std::string _current;
     int _step = 0;
     bool _demo_running = false;
+    std::string _passed_lesson; // last step reported by notify_step_passed()
+    int _passed_step = -1;
     sigc::signal<void()> _changed;
+    sigc::signal<void(int)> _step_passed;
+    sigc::signal<void(std::string, std::vector<std::string>)> _lesson_completed;
 };
 
 } // namespace Inkscape::Tutorial

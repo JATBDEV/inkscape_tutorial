@@ -156,6 +156,37 @@ def main(src, out):
             lines.append("  " + el("tool", name=name, kind=tkind, target=target, action=action,
                                     always="true" if name in always else None))
 
+    # Curriculum tree and pathways (Welcome screen and Curriculum map; read by src/tutorial/curriculum.cpp).
+    lines.append("  " + el("curriculum", title=curriculum.get("title"))[:-2] + ">")
+    for mid, m in (curriculum.get("modules") or {}).items():
+        m = m or {}
+        lines.append("    " + el("cmodule", id=mid, title=m.get("title"), track=m.get("track"),
+                                  prereq=" ".join(m.get("prereq") or []) or None))
+    for pid, p in (curriculum.get("pathways") or {}).items():
+        p = p or {}
+        mods = p.get("modules")
+        everything = mods == "all"
+        lines.append("    " + el("pathway", id=pid, title=p.get("title"), blurb=p.get("blurb"),
+                                  note=p.get("note"), variant=p.get("variant"),
+                                  modules=None if everything else " ".join(mods or []),
+                                  all="true" if everything else None))
+    lines.append("  </curriculum>")
+
+    # Machines (Welcome machine picker and Laser pre-flight checks).
+    for mf in sorted((src / "lasers").glob("*.yaml")):
+        mc = yaml.safe_load(mf.read_text(encoding="utf-8")) or {}
+        bed = mc.get("bed_mm") or [None, None]
+        cut, score, engrave = mc.get("cut") or {}, mc.get("score") or {}, mc.get("engrave") or {}
+        lines.append("  " + el("machine", id=mc.get("id", mf.stem), name=mc.get("name"), kind=mc.get("kind"),
+                                bed_w_mm=bed[0], bed_h_mm=bed[1],
+                                cut_stroke=cut.get("stroke"), cut_name=cut.get("stroke_name"),
+                                cut_max_mm=cut.get("max_width_mm"),
+                                score_stroke=score.get("stroke"), score_name=score.get("stroke_name"),
+                                score_max_mm=score.get("max_width_mm"),
+                                engrave_fill=engrave.get("fill"), kerf_mm=mc.get("kerf_mm"),
+                                min_feature_mm=mc.get("min_feature_mm"),
+                                export=(mc.get("export") or {}).get("format")))
+
     for mod_file in sorted(src.glob("*/*/module.yaml")):
         mod = yaml.safe_load(mod_file.read_text(encoding="utf-8"))
         cfg = {}
