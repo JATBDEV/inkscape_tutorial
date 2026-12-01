@@ -17,6 +17,8 @@
 #include <glib/gstdio.h>
 #include <giomm/file.h>
 #include <giomm/simpleaction.h>
+#include <gtkmm/application.h>
+#include <gtkmm/applicationwindow.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/main.h>
 #include <glibmm/miscutils.h>
@@ -252,6 +254,14 @@ bool cut_paths_overlap(SPDocument *doc)
     return false;
 }
 
+bool hidden_with_ancestors(SPItem const *item)
+{
+    for (SPObject const *o = item; o; o = o->parent) {
+        if (auto i = cast<SPItem>(o); i && i->isHidden()) return true;
+    }
+    return false;
+}
+
 Result combine_all(std::vector<Result> const &rs)
 {
     bool soft = false;
@@ -274,6 +284,7 @@ Manager::Manager()
 {
     load_lessons();
     load_progress();
+    _changed.connect([this] { apply_command_locks(); });
 }
 
 bool Manager::enabled() const
@@ -318,6 +329,7 @@ void Manager::load_lessons()
             t.kind = attr(n, "kind");
             t.target = attr(n, "target");
             t.always = attr(n, "always") == "true";
+            t.action = attr(n, "action");
             _tools.push_back(t);
         } else if (is_element(n, "module")) {
             for (auto l = n->firstChild(); l; l = l->next()) {
@@ -385,7 +397,7 @@ void Manager::load_progress()
         _current = m[1];
     }
     if (std::regex_search(text, m, std::regex(R"("step"\s*:\s*(\d+))"))) {
-        _step = std::stoi(m[1]);
+        _step = (int)std::clamp<gint64>(g_ascii_strtoll(std::string(m[1]).c_str(), nullptr, 10), 0, 1000);
     }
     if (!find_lesson(_current)) {
         _current.clear();
@@ -648,6 +660,41 @@ bool Manager::check_dialog(Glib::ustring const &dialog, SPDesktop *desktop)
     // Dialogs outside the course (Preferences, the Tutorial panel itself...) are never locked.
     _dialogs_seen.insert(dialog.raw());
     return true;
+}
+
+void Manager::apply_command_locks()
+{
+    auto app = InkscapeApplication::instance();
+    auto gtk = app ? app->gtk_app() : nullptr;
+    if (!gtk) return;
+    static bool watching = false;
+    if (!watching) {
+        // A new window registers its win.* actions after its widgets are built: re-apply once idle.
+        watching = true;
+        gtk->signal_window_added().connect([this](Gtk::Window *) {
+            Glib::signal_idle().connect_once([this] { apply_command_locks(); });
+        });
+    }
+    bool on = enabled() && !_demo_running;
+    for (auto const &t : _tools) {
+        if (t.kind != "command" || t.action.empty()) continue;
+        auto dot = t.action.find('.');
+        if (dot == std::string::npos) continue;
+        auto scope = t.action.substr(0, dot);
+        auto name = t.action.substr(dot + 1);
+        bool allow = !on || unlocked(t.name);
+        auto apply = [&](Glib::RefPtr<Gio::Action> const &action) {
+            auto simple = Glib::RefPtr<Gio::SimpleAction>::cast_dynamic(action);
+            if (simple && simple->get_enabled() != allow) simple->set_enabled(allow);
+        };
+        if (scope == "app") {
+            apply(gtk->lookup_action(name));
+        } else if (scope == "win") {
+            for (auto w : gtk->get_windows()) {
+                if (auto aw = dynamic_cast<Gtk::ApplicationWindow *>(w)) apply(aw->lookup_action(name));
+            }
+        }
+    }
 }
 
 // ----------------------------------------------------------------- checks
@@ -926,7 +973,7 @@ Result Manager::evaluate(Check const &c, SPDesktop *desktop)
                 }
             } else if (a.key == "visible") {
                 for (auto item : leaves) {
-                    if (item->isHidden() == want) return Result::Fail;
+                    if (hidden_with_ancestors(item) == want) return Result::Fail;
                 }
             } else if (a.key == "locked") {
                 for (auto item : leaves) {
@@ -955,19 +1002,18 @@ Result Manager::evaluate(Check const &c, SPDesktop *desktop)
             auto sel = desktop->getSelection();
             if (!sel || sel->size() == 0) return Result::Fail;
             for (auto item : all_items(doc)) {
-                if (!is<SPGroup>(item) && !sel->includes(item, true)) return Result::Fail;
+                // Select All in All Layers skips hidden and locked objects by default.
+                if (is<SPGroup>(item) || hidden_with_ancestors(item) || item->isLocked()) continue;
+                if (!sel->includes(item, true)) return Result::Fail;
             }
             return Result::Pass;
         }
         return Result::Unsupported;
     }
     if (c.name == "exported") {
-        // A new Save a Copy (or Save As) since this step began, with the right type and folder.
-        auto prefs = Preferences::get();
-        std::string path = prefs->getString("/dialogs/save_copy/path").raw();
-        if (path.empty() || path == _export_marker) path = prefs->getString("/dialogs/save_as/path").raw();
-        if (path.empty() || path == _export_marker || path == _export_marker_as) return Result::Fail;
-        std::string norm = path;
+        // A file saved (Save As / Save a Copy) since this step began, of the right type and folder.
+        if (_saved_since_step.empty()) return Result::Fail;
+        std::string norm = _saved_since_step;
         std::replace(norm.begin(), norm.end(), '\\', '/');
         for (auto const &a : c.args) {
             if (a.key == "format") {
@@ -988,9 +1034,12 @@ Result Manager::evaluate(Check const &c, SPDesktop *desktop)
 void Manager::begin_step()
 {
     _dialogs_seen.clear();
-    auto prefs = Preferences::get();
-    _export_marker = prefs->getString("/dialogs/save_copy/path").raw();
-    _export_marker_as = prefs->getString("/dialogs/save_as/path").raw();
+    _saved_since_step.clear();
+}
+
+void Manager::note_saved(std::string const &path)
+{
+    _saved_since_step = path;
 }
 
 Result Manager::tick(SPDesktop *desktop)

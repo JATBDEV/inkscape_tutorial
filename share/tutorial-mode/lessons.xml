@@ -305,7 +305,7 @@
         <check name="all">
           <check name="count">
             <arg key="type" value="ellipse"/>
-            <arg key="equals" value="0"/>
+            <arg key="equals" value="1"/>
           </check>
           <check name="count">
             <arg key="type" value="path"/>
@@ -318,7 +318,6 @@
         <hint>Difference removes the top shape from the bottom one.</hint>
         <hint>If the wrong thing disappeared, undo and swap the order with Page Up or Page Down.</hint>
         <check name="path">
-          <arg key="id" value="result"/>
           <arg key="subpaths" value="2"/>
         </check>
       </step>

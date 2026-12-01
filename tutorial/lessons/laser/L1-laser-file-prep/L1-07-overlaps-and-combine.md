@@ -27,7 +27,7 @@ Use Path, Union to make one shape.
 
 ```check
 all:
-  - count: {type: ellipse, equals: 0}
+  - count: {type: ellipse, equals: 1}
   - count: {type: path, equals: 1}
 ```
 
@@ -38,7 +38,7 @@ Now cut a hole. Select the small circle and the big shape, with the small circle
 - Hint: If the wrong thing disappeared, undo and swap the order with Page Up or Page Down.
 
 ```check
-path: {id: result, subpaths: 2}
+path: {subpaths: 2}
 ```
 
 ## Step: duplicates

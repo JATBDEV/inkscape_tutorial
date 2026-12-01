@@ -72,6 +72,7 @@ struct ToolInfo
     std::string name;   // friendly name, e.g. "rect"
     std::string kind;   // tool, dialog or command
     std::string target; // Inkscape name, e.g. "Rect" or "FillStroke"
+    std::string action; // full Gio action, e.g. "app.path-union" (commands)
     bool always = false;
 };
 
@@ -128,6 +129,11 @@ public:
     // Gates used by upstream code. Return true when allowed.
     bool check_tool(Glib::ustring const &inkscape_tool, SPDesktop *desktop);
     bool check_dialog(Glib::ustring const &dialog, SPDesktop *desktop);
+    /// Grey out locked path commands (Union, Object to Path...) in every window by disabling
+    /// their Gio actions; menus, shortcuts and the command palette all respect that.
+    void apply_command_locks();
+    /// Called by the Save As / Save a Copy flow with the file it wrote.
+    void note_saved(std::string const &path);
 
     bool unlocked(std::string const &friendly) const;
     std::string friendly_label(std::string const &friendly) const;
@@ -171,7 +177,7 @@ private:
     std::string _load_error;
     std::set<std::string> _completed;
     std::set<std::string> _dialogs_seen; // dialogs opened since the step began
-    std::string _export_marker, _export_marker_as; // save paths when the step began
+    std::string _saved_since_step; // file saved since the step began (for "exported")
     std::string _current;
     int _step = 0;
     bool _demo_running = false;

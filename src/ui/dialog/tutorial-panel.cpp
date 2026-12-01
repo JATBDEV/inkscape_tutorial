@@ -16,6 +16,7 @@
 #include <gtkmm/stylecontext.h>
 
 #include "desktop.h"
+#include "inkscape-application.h"
 #include "preferences.h"
 #include "tutorial/tutorial-manager.h"
 #include "ui/pack.h"
@@ -138,21 +139,36 @@ std::string step_name(std::string const &say)
 
 } // namespace
 
+/// The desktop the learner is working in. A lesson's starter file can open in a new window,
+/// so prefer the active desktop over the one this panel happens to be docked in.
+SPDesktop *TutorialPanel::work_desktop() const
+{
+    if (auto app = InkscapeApplication::instance()) {
+        if (auto dt = app->get_active_desktop()) return dt;
+    }
+    return getDesktop();
+}
+
 TutorialPanel::TutorialPanel()
     : DialogBase("/dialogs/tutorial", "Tutorial")
 {
-    static bool css_loaded = false;
-    if (!css_loaded) {
-        bool dark = Preferences::get()->getBool("/theme/preferDarkTheme", false);
-        auto css = Gtk::CssProvider::create();
-        try {
-            css->load_from_data(build_css(dark ? DARK : LIGHT));
-        } catch (Glib::Error const &e) {
-            g_warning("Tutorial panel CSS: %s", e.what().c_str());
-        }
+    // One provider for the whole app, reloaded when the learner switches light/dark.
+    static Glib::RefPtr<Gtk::CssProvider> css;
+    static std::unique_ptr<Preferences::PreferencesObserver> dark_observer;
+    if (!css) {
+        css = Gtk::CssProvider::create();
+        auto reload = [] {
+            bool dark = Preferences::get()->getBool("/theme/preferDarkTheme", false);
+            try {
+                css->load_from_data(build_css(dark ? DARK : LIGHT));
+            } catch (Glib::Error const &e) {
+                g_warning("Tutorial panel CSS: %s", e.what().c_str());
+            }
+        };
+        reload();
         Gtk::StyleContext::add_provider_for_screen(Gdk::Screen::get_default(), css,
                                                    GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-        css_loaded = true;
+        dark_observer = Preferences::get()->createObserver("/theme/preferDarkTheme", reload);
     }
     cls(*this, "tmr-panel");
 
@@ -380,7 +396,7 @@ void TutorialPanel::show_list()
         card->set_sensitive(open);
         if (!open) card->set_tooltip_text("Finish the lesson before this one to unlock it.");
         auto id = l.id;
-        card->signal_clicked().connect([this, id] { Manager::get().start(id, getDesktop()); });
+        card->signal_clicked().connect([this, id] { Manager::get().start(id, work_desktop()); });
         UI::pack_start(_list, *card, false, false);
     }
     _list.show_all();
@@ -534,7 +550,7 @@ bool TutorialPanel::on_tick()
     if (_step_ok) {
         return true; // sticky until the learner presses Next
     }
-    switch (m.tick(getDesktop())) {
+    switch (m.tick(work_desktop())) {
         case Result::Pass:
             _step_ok = true;
             m.notify_step_passed(); // canvas toast
@@ -583,7 +599,7 @@ void TutorialPanel::on_demo()
     auto const &demos = lesson->steps[m.current_step()].demos;
     std::string all; // several "- Demo:" lines run as one demo, like "a; b; c"
     for (auto const &d : demos) all += (all.empty() ? "" : "; ") + d;
-    if (demos.empty() || !m.run_demo(all, getDesktop())) {
+    if (demos.empty() || !m.run_demo(all, work_desktop())) {
         set_status(false, "Can't run the demo on this drawing. Was the object renamed or deleted?");
     }
 }
@@ -592,12 +608,12 @@ void TutorialPanel::on_next()
 {
     auto &m = Manager::get();
     if (!m.current()) {
-        if (auto next = m.next_lesson()) m.start(next->id, getDesktop());
+        if (auto next = m.next_lesson()) m.start(next->id, work_desktop());
         return;
     }
     if (m.current_finished()) {
         if (auto next = m.next_lesson()) {
-            m.start(next->id, getDesktop());
+            m.start(next->id, work_desktop());
         } else {
             m.leave();
         }

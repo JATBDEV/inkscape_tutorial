@@ -288,6 +288,10 @@ DialogBase* DialogContainer::find_existing_dialog(const Glib::ustring& dialog_ty
  */
 void DialogContainer::new_dialog(const Glib::ustring& dialog_type, DialogNotebook *notebook)
 {
+    // TMR tutorial mode: also covers dialogs restored from the saved layout at startup.
+    if (!Inkscape::Tutorial::Manager::get().check_dialog(dialog_type, nullptr)) {
+        return;
+    }
     columns->ensure_multipaned_children();
 
     // Limit each container to containing one of any type of dialog.

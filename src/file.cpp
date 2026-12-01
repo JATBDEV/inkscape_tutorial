@@ -41,6 +41,7 @@
 #include "extension/input.h"
 #include "extension/output.h"
 #include "file.h"
+#include "tutorial/tutorial-manager.h" // TMR
 #include "id-clash.h"
 #include "inkscape-application.h"
 #include "inkscape-version.h"
@@ -438,6 +439,7 @@ sp_file_save_dialog(Gtk::Window &parentWindow, SPDocument *doc, Inkscape::Extens
 
         save_path = Glib::path_get_dirname(file->get_path());
         Inkscape::Extension::store_save_path_in_prefs(save_path, save_method);
+        Inkscape::Tutorial::Manager::get().note_saved(file->get_path()); // TMR: lesson "exported" check
 
         return success;
     }

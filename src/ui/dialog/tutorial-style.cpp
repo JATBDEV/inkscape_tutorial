@@ -141,17 +141,22 @@ char const *token(char const *name)
 
 void ensure_css()
 {
-    static bool loaded = false;
-    if (loaded) return;
-    auto css = Gtk::CssProvider::create();
-    try {
-        css->load_from_data(build_css(tokens()));
-    } catch (Glib::Error const &e) {
-        g_warning("Tutorial screens CSS: %s", e.what().c_str());
-    }
+    // Reloaded when the learner switches light/dark.
+    static Glib::RefPtr<Gtk::CssProvider> css;
+    static std::unique_ptr<Preferences::PreferencesObserver> dark_observer;
+    if (css) return;
+    css = Gtk::CssProvider::create();
+    auto reload = [] {
+        try {
+            css->load_from_data(build_css(tokens()));
+        } catch (Glib::Error const &e) {
+            g_warning("Tutorial screens CSS: %s", e.what().c_str());
+        }
+    };
+    reload();
     Gtk::StyleContext::add_provider_for_screen(Gdk::Screen::get_default(), css,
                                                GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    loaded = true;
+    dark_observer = Preferences::get()->createObserver("/theme/preferDarkTheme", reload);
 }
 
 void cls(Gtk::Widget &w, char const *name)

@@ -477,9 +477,11 @@ std::string fix(Row const &row, SPDesktop *desktop, Machine const *machine)
         if (t.empty() || !sel) return "No text to convert.";
         sel->clear();
         for (auto i : t) sel->add(i);
-        // Same command as Path > Object to Path (it records its own undo step).
-        Gio::Application::get_default()->activate_action("object-to-path");
-        return "Turned " + plural(t.size(), "text object", "text objects") + " into paths.";
+        // Same as Path > Object to Path, on this desktop's selection (it records its own undo step).
+        sel->toCurves();
+        auto left = texts(scan_document(doc)).size();
+        if (left == t.size()) return "Couldn't convert the text. Try Path \u203A Object to Path.";
+        return "Turned " + plural(t.size() - left, "text object", "text objects") + " into paths.";
     }
     if (row.id == "inside_page") {
         auto off = fully_off_page(doc, s);

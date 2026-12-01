@@ -109,6 +109,7 @@ void ToolDecorator::refresh()
     auto &m = Manager::get();
     auto prefs = Preferences::get();
     bool on = m.enabled();
+    m.apply_command_locks(); // a new window has its own win.* actions
     for (auto &b : _buttons) {
         auto info = m.tool_for_target("tool", b.target.raw());
         // Select is the fallback tool and is never locked (same rule as Manager::check_tool).

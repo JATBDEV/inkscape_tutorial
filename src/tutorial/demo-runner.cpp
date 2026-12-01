@@ -225,12 +225,19 @@ void DemoRunner::perform(Step const &step)
             break;
         case Step::Kind::Set:
             if (auto obj = doc->getObjectById(step.id); obj && obj->getRepr()) {
+                auto before = obj->getRepr()->attribute("style");
+                std::string old_style = before ? before : "";
                 auto css = sp_repr_css_attr_new();
                 sp_repr_css_set_property(css, step.property.c_str(), step.value.c_str());
                 sp_repr_css_change(obj->getRepr(), css, "style");
                 sp_repr_css_attr_unref(css);
-                DocumentUndo::done(doc, "Tutorial demo", "");
-                ++_undo_count;
+                auto after = obj->getRepr()->attribute("style");
+                // An unchanged value records no undo event; undoing it later would
+                // throw away the learner's own last change.
+                if (old_style != (after ? after : "")) {
+                    DocumentUndo::done(doc, "Tutorial demo", "");
+                    ++_undo_count;
+                }
             }
             break;
     }

@@ -26,6 +26,7 @@ public:
     ~TutorialPanel() override;
 
 private:
+    SPDesktop *work_desktop() const;
     void rebuild();
     void show_list();
     void show_lesson();
