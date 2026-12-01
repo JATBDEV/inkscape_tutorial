@@ -13,6 +13,7 @@ add_subdirectory(screens)
 add_subdirectory(symbols)
 add_subdirectory(templates)
 add_subdirectory(tutorials)
+add_subdirectory(tutorial-mode)  # TMR tutorial mode
 add_subdirectory(ui)
 add_subdirectory(doc)
 

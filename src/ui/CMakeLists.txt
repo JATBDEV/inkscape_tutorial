@@ -173,6 +173,7 @@ set(ui_SRC
 	dialog/tile.cpp
 	dialog/tracedialog.cpp
 	dialog/transformation.cpp
+	dialog/tutorial-panel.cpp
 	dialog/undo-history.cpp
 	dialog/xml-tree.cpp
 	dialog/save-template-dialog.cpp
@@ -376,6 +377,7 @@ set(ui_SRC
 	dialog/tile.h
 	dialog/tracedialog.h
 	dialog/transformation.h
+	dialog/tutorial-panel.h
 	dialog/undo-history.h
 	dialog/xml-tree.h
 	dialog/save-template-dialog.h

@@ -321,6 +321,7 @@ add_subdirectory(object)
 add_subdirectory(path)
 add_subdirectory(svg)
 add_subdirectory(trace)
+add_subdirectory(tutorial)  # TMR tutorial mode
 add_subdirectory(ui)
 add_subdirectory(util)
 add_subdirectory(widgets)

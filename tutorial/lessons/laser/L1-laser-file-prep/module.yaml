@@ -1,0 +1,19 @@
+schema: 1
+id: L1
+title: Laser file prep
+track: laser
+machine: xtool-p2          # lasers/<id>.yaml supplies colours, bed size, kerf
+lessons:
+  - L1-01-set-up-document
+  - L1-02-exact-size
+  - L1-03-cut-lines-are-strokes
+  - L1-04-score-and-engrave
+  - L1-05-words-to-shapes
+  - L1-06-closed-paths
+  - L1-07-overlaps-and-combine
+  - L1-08-fit-kerf-and-offset
+  - L1-09-tidy-up
+  - L1-10-preflight-and-export
+final_challenge: L1-10-preflight-and-export
+badge: {id: laser-ready, name: Laser Ready}
+signoff: {required: true, role: staff}

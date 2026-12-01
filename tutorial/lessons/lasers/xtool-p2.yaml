@@ -1,0 +1,14 @@
+# TMR-TO-CONFIRM: all values below are placeholders until staff check them on the machine.
+schema: 1
+id: xtool-p2
+name: xTool P2
+bed_mm: [600, 300]
+cut:    {stroke: "#ff0000", stroke_name: red,  max_width_mm: 0.1}
+score:  {stroke: "#0000ff", stroke_name: blue, max_width_mm: 0.1}
+engrave: {fill: "#000000"}
+kerf_mm: 0.15
+min_feature_mm: 1.0
+export: {format: SVG}
+fit:
+  slot_mm: 2.85    # a 3 mm slot drawn this size cuts to about 3 mm after kerf
+  tab_mm: 3.15

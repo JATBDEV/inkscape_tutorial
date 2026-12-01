@@ -31,6 +31,8 @@
 #include "inkscape-window.h"
 #include "ui/dialog/clonetiler.h"
 #include "ui/dialog/dialog-data.h"
+#include "tutorial/tutorial-manager.h"  // TMR tutorial mode
+#include "ui/dialog/tutorial-panel.h"
 #include "ui/dialog/dialog-multipaned.h"
 #include "ui/dialog/dialog-notebook.h"
 #include "ui/dialog/dialog-window.h"
@@ -150,6 +152,7 @@ std::unique_ptr<DialogBase> DialogContainer::dialog_factory(Glib::ustring const 
     else if (dialog_type == "Transform")          return std::make_unique<Transformation>();
     else if (dialog_type == "UndoHistory")        return std::make_unique<UndoHistory>();
     else if (dialog_type == "XMLEditor")          return std::make_unique<XmlTree>();
+    else if (dialog_type == "Tutorial")           return std::make_unique<TutorialPanel>();  // TMR
 #if WITH_GSPELL
     else if (dialog_type == "Spellcheck")         return std::make_unique<SpellCheck>();
 #endif
@@ -228,6 +231,11 @@ DialogMultipaned* get_dialog_parent(DialogBase* dialog) {
  */
 void DialogContainer::new_dialog(const Glib::ustring& dialog_type )
 {
+    // TMR tutorial mode: course dialogs stay locked until a lesson unlocks them.
+    if (!Inkscape::Tutorial::Manager::get().check_dialog(dialog_type, _inkscape_window ? _inkscape_window->get_desktop() : nullptr)) {
+        return;
+    }
+
     // Open all dialogs as floating, if set in preferences
     Inkscape::Preferences *prefs = Inkscape::Preferences::get();
     if (prefs == nullptr) {

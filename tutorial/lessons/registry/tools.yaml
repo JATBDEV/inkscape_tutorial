@@ -1,0 +1,30 @@
+# Friendly names used in lessons -> Inkscape action ids.
+# Mapped by reading the Inkscape 1.4.4 source (see CLAUDE.md section 6).
+# action: null = not yet mapped (needs a spike in the fork).
+# The fork locks tools and dialogs until a lesson unlocks them.
+# Commands are listed for lesson checks; locking them is not built yet.
+schema: 1
+always_unlocked: [select, zoom]
+tools:
+  select: {action: "win.tool-switch('Select')"}
+  rect: {action: "win.tool-switch('Rect')"}
+  ellipse: {action: "win.tool-switch('Arc')"}
+  star: {action: "win.tool-switch('Star')"}
+  node: {action: "win.tool-switch('Node')"}
+  text: {action: "win.tool-switch('Text')"}
+  zoom: {action: "win.tool-switch('Zoom')"}
+  fill-and-stroke: {action: "win.dialog-open('FillStroke')"}
+  document-properties: {action: "win.dialog-open('DocumentProperties')"}
+  transform-dialog: {action: "win.dialog-open('Transform')"}
+  layers: {action: "win.dialog-open('Objects')"}
+  export: {action: "win.dialog-open('Export')"}
+commands:
+  object-to-path: {action: app.object-to-path}
+  join-nodes: {action: null}  # node toolbar button only, no Gio action
+  union: {action: app.path-union}
+  difference: {action: app.path-difference}
+  combine: {action: app.path-combine}
+  outset: {action: win.path-offset}
+  inset: {action: win.path-inset}
+  dynamic-offset: {action: win.path-offset-dynamic}
+  select-all-in-all-layers: {action: win.select-all-layers}

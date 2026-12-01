@@ -37,6 +37,7 @@
 #include "ui/dialog/inkscape-preferences.h"
 #include "ui/tools/connector-tool.h"
 #include "ui/tools/text-tool.h"
+#include "tutorial/tutorial-manager.h"  // TMR tutorial mode
 
 class ToolData {
 public:
@@ -215,6 +216,11 @@ tool_switch(Glib::ustring const &tool, InkscapeWindow *win)
     SPDesktop* dt = win->get_desktop();
     if (!dt) {
         show_output("tool_switch: no desktop!");
+        return;
+    }
+
+    // TMR tutorial mode: tools stay locked until a lesson unlocks them.
+    if (!Inkscape::Tutorial::Manager::get().check_tool(tool, dt)) {
         return;
     }
 
