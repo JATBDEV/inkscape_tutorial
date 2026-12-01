@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 #include <glibmm/main.h>
 #include <glibmm/variant.h>
@@ -427,16 +428,34 @@ void CanvasLayer::show_unlock(std::vector<std::string> const &unlocks)
     _callout_icon.set_from_icon_name(icon, Gtk::ICON_SIZE_LARGE_TOOLBAR);
     _callout_icon.set_pixel_size(22);
 
+    // Where things live when there is no tool button to point at.
+    static std::map<std::string, std::string> const where = {
+        {"document-properties", "File › Document Properties (Shift+Ctrl+D)"},
+        {"fill-and-stroke", "Object › Fill and Stroke (Shift+Ctrl+F)"},
+        {"transform-dialog", "Object › Transform (Shift+Ctrl+M)"},
+        {"layers", "Layer › Layers and Objects (Shift+Ctrl+L)"},
+        {"export", "File › Export (Shift+Ctrl+E)"},
+        {"object-to-path", "Path › Object to Path (Shift+Ctrl+C)"},
+        {"union", "Path › Union (Ctrl and +)"},
+        {"difference", "Path › Difference (Ctrl and -)"},
+        {"combine", "Path › Combine (Ctrl+K)"},
+        {"inset", "Path › Inset (Ctrl and ( )"},
+        {"outset", "Path › Outset (Ctrl and ) )"},
+        {"dynamic-offset", "Path › Dynamic Offset (Ctrl+J)"},
+        {"select-all-in-all-layers", "Edit › Select All in All Layers (Ctrl+Alt+A)"},
+        {"join-nodes", "the Node tool's top bar: Join selected nodes (Shift+J)"},
+    };
+    auto w = where.find(pick);
     std::string body;
     if (_callout_kind == "tool") {
         _callout_eyebrow.set_text("NEW TOOL UNLOCKED");
-        body = "It's waiting for you in the tool bar, marked NEW.";
+        body = button ? "It's waiting for you in the tool bar, marked NEW." : "It's now in the tool bar.";
     } else if (_callout_kind == "dialog") {
         _callout_eyebrow.set_text("NEW DIALOG UNLOCKED");
-        body = "Open it any time from the menus.";
+        body = w != where.end() ? "Find it in " + w->second + "." : "Open it any time from the menus.";
     } else {
         _callout_eyebrow.set_text("NEW COMMAND UNLOCKED");
-        body = "You'll find it in the menus.";
+        body = w != where.end() ? "Find it in " + w->second + "." : "You'll find it in the menus.";
     }
     std::string others;
     for (auto const &u : unlocks) {
@@ -447,9 +466,19 @@ void CanvasLayer::show_unlock(std::vector<std::string> const &unlocks)
     _callout_body.set_text(body);
     _try_btn.set_visible((_callout_kind == "tool" || _callout_kind == "dialog") && !_callout_target.empty());
 
-    double y = button ? tool_point(_callout_target).y() : 60;
-    double max_top = std::max(8, get_allocated_height() - 190);
-    _callout.set_margin_top((int)std::clamp(y - 28, 8.0, max_top));
+    if (button) {
+        // Point at the tool's button on the left edge of the canvas.
+        _callout_arrow.show();
+        _callout.set_halign(Gtk::ALIGN_START);
+        double y = tool_point(_callout_target).y();
+        double max_top = std::max(8, get_allocated_height() - 190);
+        _callout.set_margin_top((int)std::clamp(y - 28, 8.0, max_top));
+    } else {
+        // Nothing on screen to point at (dialogs, menu commands): centre it, no arrow.
+        _callout_arrow.hide();
+        _callout.set_halign(Gtk::ALIGN_CENTER);
+        _callout.set_margin_top(16);
+    }
     _callout.show();
 }
 

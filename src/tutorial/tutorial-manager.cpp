@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <optional>
 #include <regex>
 #include <sstream>
 
@@ -39,6 +40,10 @@
 #include "object/sp-namedview.h"
 #include "object/sp-path.h"
 #include "object/sp-rect.h"
+#include "object/sp-shape.h"
+#include "display/curve.h"
+#include "ui/tools/node-tool.h"
+#include "ui/tool/control-point-selection.h"
 #include "object/sp-root.h"
 #include "object/sp-star.h"
 #include "object/sp-text.h"
@@ -184,8 +189,67 @@ bool is_count_key(std::string const &k)
 bool supported_item_key(std::string const &k)
 {
     static std::set<std::string> const keys = {"type", "id", "fill", "stroke", "width_mm", "height_mm",
-                                               "stroke_width_mm"};
+                                               "stroke_width_mm", "closed", "role", "font_weight"};
     return keys.count(k) > 0;
+}
+
+std::vector<std::string> split_list(std::string const &s)
+{
+    std::vector<std::string> out;
+    size_t start = 0;
+    while (start <= s.size()) {
+        auto bar = s.find('|', start);
+        if (bar == std::string::npos) bar = s.size();
+        if (bar > start) out.push_back(s.substr(start, bar - start));
+        start = bar + 1;
+    }
+    return out;
+}
+
+/// The item's outline in document coordinates (shapes only).
+std::optional<Geom::PathVector> item_paths(SPItem *item)
+{
+    auto shape = cast<SPShape>(item);
+    if (!shape || !shape->curve()) return std::nullopt;
+    return shape->curve()->get_pathvector() * item->i2doc_affine();
+}
+
+bool same_geometry(SPItem *a, SPItem *b)
+{
+    if (std::string(a->getRepr()->name()) != b->getRepr()->name()) return false;
+    auto ba = a->documentGeometricBounds();
+    auto bb = b->documentGeometricBounds();
+    if (!ba || !bb) return false;
+    double const eps = 0.05; // px
+    return Geom::distance(ba->min(), bb->min()) < eps && Geom::distance(ba->max(), bb->max()) < eps;
+}
+
+/// Two no-fill stroked shapes (cut lines) whose outlines cross each other.
+bool cut_paths_overlap(SPDocument *doc)
+{
+    std::vector<Geom::PathVector> cuts;
+    std::vector<SPObject *> stack = {doc->getRoot()};
+    while (!stack.empty()) {
+        auto obj = stack.back();
+        stack.pop_back();
+        for (auto &child : obj->children) {
+            auto item = cast<SPItem>(&child);
+            if (!item) continue;
+            if (is<SPGroup>(item)) {
+                stack.push_back(item);
+                continue;
+            }
+            if (item->style && item->style->fill.isNone() && !item->style->stroke.isNone()) {
+                if (auto pv = item_paths(item)) cuts.push_back(*pv);
+            }
+        }
+    }
+    for (size_t i = 0; i < cuts.size(); ++i) {
+        for (size_t j = i + 1; j < cuts.size(); ++j) {
+            if (!cuts[i].intersect(cuts[j]).empty()) return true;
+        }
+    }
+    return false;
 }
 
 Result combine_all(std::vector<Result> const &rs)
@@ -351,7 +415,7 @@ void Manager::reset_progress()
     _completed.clear();
     _current.clear();
     _step = 0;
-    _dialogs_seen.clear();
+    begin_step();
     save_progress();
     _changed.emit();
 }
@@ -386,7 +450,7 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
     if (!lesson) return;
     _current = lesson_id;
     _step = 0;
-    _dialogs_seen.clear();
+    begin_step();
     save_progress();
     if (!lesson->setup.empty() && desktop) {
         open_setup_file(*lesson, desktop);
@@ -398,7 +462,7 @@ void Manager::leave()
 {
     _current.clear();
     _step = 0;
-    _dialogs_seen.clear();
+    begin_step();
     save_progress();
     _changed.emit();
 }
@@ -408,7 +472,7 @@ void Manager::advance()
     auto lesson = current();
     if (!lesson || current_finished()) return;
     ++_step;
-    _dialogs_seen.clear();
+    begin_step();
     bool first_time = current_finished() && _completed.insert(lesson->id).second;
     save_progress();
     _changed.emit();
@@ -422,7 +486,7 @@ void Manager::back()
     auto lesson = current();
     if (!lesson || _step == 0) return;
     _step = std::min(_step, (int)lesson->steps.size()) - 1;
-    _dialogs_seen.clear();
+    begin_step();
     save_progress();
     _changed.emit();
 }
@@ -627,6 +691,21 @@ Result Manager::match_item(SPItem *item, std::vector<Arg> const &args, bool skip
                                                    : static_cast<SPIPaint const &>(item->style->stroke);
             auto have = paint_string(paint);
             if (have != lower(a.value)) return Result::Fail;
+        } else if (a.key == "role") {
+            // Roles (body, hole) are for the pre-flight report; the size args do the matching.
+        } else if (a.key == "closed") {
+            auto pv = item_paths(item);
+            if (!pv) return Result::Fail;
+            bool all_closed = !pv->empty();
+            for (auto const &path : *pv) all_closed = all_closed && path.closed();
+            if (all_closed != (a.value == "true")) return Result::Fail;
+        } else if (a.key == "font_weight") {
+            if (!item->style) return Result::Fail;
+            int w = item->style->font_weight.computed;
+            if (w == SP_CSS_FONT_WEIGHT_NORMAL) w = 400;
+            if (w == SP_CSS_FONT_WEIGHT_BOLD) w = 700;
+            if (w < 0) return Result::Fail;
+            if (!in_range(w, a)) return Result::Fail;
         } else if (a.key == "stroke_width_mm") {
             if (!item->style || item->style->stroke.isNone()) return Result::Fail;
             double w = px_to_mm(item->style->stroke_width.computed * item->i2doc_affine().descrim());
@@ -711,6 +790,9 @@ Result Manager::evaluate(Check const &c, SPDesktop *desktop)
         }
         return Result::Pass;
     }
+    if (c.name == "no" && c.args.size() == 1 && c.args[0].key == "overlapping_cut_paths") {
+        return cut_paths_overlap(doc) ? Result::Fail : Result::Pass;
+    }
     if (c.name == "object" || c.name == "count" || c.name == "no") {
         for (auto const &a : c.args) {
             if (!is_count_key(a.key) && !supported_item_key(a.key)) return Result::Unsupported;
@@ -752,8 +834,163 @@ Result Manager::evaluate(Check const &c, SPDesktop *desktop)
         }
         return Result::Pass;
     }
-    // layer, path, selected_nodes, all_objects, command_used, exported, pref: not built yet.
+    if (c.name == "layer") {
+        // names_in_order: every name must be a layer, in this order (either direction).
+        std::vector<std::string> want, have;
+        for (auto const &a : c.args) {
+            if (a.key != "names_in_order") return Result::Unsupported;
+            for (auto const &n : split_list(a.value)) want.push_back(n);
+        }
+        for (auto &child : doc->getRoot()->children) {
+            auto group = cast<SPGroup>(&child);
+            if (group && group->isLayer()) have.push_back(group->label() ? group->label() : group->defaultLabel());
+        }
+        auto in_order = [&](std::vector<std::string> const &order) {
+            size_t i = 0;
+            for (auto const &h : order) {
+                if (i < want.size() && h == want[i]) ++i;
+            }
+            return i == want.size();
+        };
+        std::vector<std::string> reversed(have.rbegin(), have.rend());
+        return (in_order(have) || in_order(reversed)) ? Result::Pass : Result::Fail;
+    }
+    if (c.name == "selected_nodes") {
+        auto nt = dynamic_cast<UI::Tools::NodeTool *>(desktop->getTool());
+        if (!nt || !nt->_selected_nodes) return Result::Fail;
+        int n = nt->_selected_nodes->size();
+        for (auto const &a : c.args) {
+            if (a.key == "count") {
+                if (n != (int)num(a.value)) return Result::Fail;
+            } else if (is_count_key(a.key)) {
+                Arg bound;
+                (a.key == "min" ? bound.min : a.key == "max" ? bound.max : bound.equals) = a.value;
+                bound.tol = "0";
+                if (!in_range(n, bound)) return Result::Fail;
+            } else {
+                return Result::Unsupported;
+            }
+        }
+        return n > 0 ? Result::Pass : Result::Fail;
+    }
+    if (c.name == "path") {
+        SPItem *item = nullptr;
+        for (auto const &a : c.args) {
+            if (a.key == "id") item = cast<SPItem>(doc->getObjectById(a.value));
+        }
+        if (!item) {
+            // No id (or the id changed after a path operation): use the selected path.
+            auto sel = desktop->getSelection();
+            item = sel ? sel->singleItem() : nullptr;
+        }
+        std::optional<Geom::PathVector> pv;
+        if (item) pv = item_paths(item);
+        if (!pv) return Result::Fail;
+        for (auto const &a : c.args) {
+            if (a.key == "id") continue;
+            if (a.key == "closed") {
+                bool all_closed = !pv->empty();
+                for (auto const &path : *pv) all_closed = all_closed && path.closed();
+                if (all_closed != (a.value == "true")) return Result::Fail;
+            } else if (a.key == "subpaths") {
+                if ((int)pv->size() != (int)num(a.value)) return Result::Fail;
+            } else if (a.key == "self_intersect") {
+                bool crosses = false;
+                for (auto const &path : *pv) crosses = crosses || !path.intersectSelf().empty();
+                if (crosses != (a.value == "true")) return Result::Fail;
+            } else {
+                return Result::Unsupported;
+            }
+        }
+        return Result::Pass;
+    }
+    if (c.name == "all_objects") {
+        auto page = doc->preferredBounds();
+        std::vector<SPItem *> leaves;
+        for (auto item : all_items(doc)) {
+            if (!is<SPGroup>(item)) leaves.push_back(item);
+        }
+        if (leaves.empty()) return Result::Fail;
+        for (auto const &a : c.args) {
+            bool want = a.value == "true";
+            if (a.key == "inside_page") {
+                for (auto item : leaves) {
+                    auto box = item->documentVisualBounds();
+                    bool inside = false;
+                    if (box && page) {
+                        auto slack = *page;
+                        slack.expandBy(0.5);
+                        inside = slack.contains(*box);
+                    }
+                    if (!inside && want) return Result::Fail;
+                }
+            } else if (a.key == "visible") {
+                for (auto item : leaves) {
+                    if (item->isHidden() == want) return Result::Fail;
+                }
+            } else if (a.key == "locked") {
+                for (auto item : leaves) {
+                    if (item->isLocked() != want) return Result::Fail;
+                }
+            } else if (a.key == "min_size_mm") {
+                for (auto item : leaves) {
+                    auto box = item->documentVisualBounds();
+                    if (box && px_to_mm(std::max(box->width(), box->height())) < num(a.value)) return Result::Fail;
+                }
+            } else if (a.key == "unique_geometry") {
+                for (size_t i = 0; i < leaves.size(); ++i) {
+                    for (size_t j = i + 1; j < leaves.size(); ++j) {
+                        if (same_geometry(leaves[i], leaves[j]) == want) return Result::Fail;
+                    }
+                }
+            } else {
+                return Result::Unsupported;
+            }
+        }
+        return Result::Pass;
+    }
+    if (c.name == "command_used") {
+        if (c.value == "select-all-in-all-layers") {
+            // Detected by its effect: everything in every layer is selected.
+            auto sel = desktop->getSelection();
+            if (!sel || sel->size() == 0) return Result::Fail;
+            for (auto item : all_items(doc)) {
+                if (!is<SPGroup>(item) && !sel->includes(item, true)) return Result::Fail;
+            }
+            return Result::Pass;
+        }
+        return Result::Unsupported;
+    }
+    if (c.name == "exported") {
+        // A new Save a Copy (or Save As) since this step began, with the right type and folder.
+        auto prefs = Preferences::get();
+        std::string path = prefs->getString("/dialogs/save_copy/path").raw();
+        if (path.empty() || path == _export_marker) path = prefs->getString("/dialogs/save_as/path").raw();
+        if (path.empty() || path == _export_marker || path == _export_marker_as) return Result::Fail;
+        std::string norm = path;
+        std::replace(norm.begin(), norm.end(), '\\', '/');
+        for (auto const &a : c.args) {
+            if (a.key == "format") {
+                auto dot = norm.rfind('.');
+                if (dot == std::string::npos || lower(norm.substr(dot + 1)) != lower(a.value)) return Result::Fail;
+            } else if (a.key == "path_pattern") {
+                if (!g_pattern_match_simple(lower(a.value).c_str(), lower(norm).c_str())) return Result::Fail;
+            } else {
+                return Result::Unsupported;
+            }
+        }
+        return Result::Pass;
+    }
+    // pref: not built yet.
     return Result::Unsupported;
+}
+
+void Manager::begin_step()
+{
+    _dialogs_seen.clear();
+    auto prefs = Preferences::get();
+    _export_marker = prefs->getString("/dialogs/save_copy/path").raw();
+    _export_marker_as = prefs->getString("/dialogs/save_as/path").raw();
 }
 
 Result Manager::tick(SPDesktop *desktop)

@@ -114,8 +114,9 @@ void TitleStrip::refresh()
     _avatar.set_text(letters.empty() ? "?" : letters);
     _avatar.set_tooltip_text(learner.empty() ? "Learner name appears here once TMR sign-in is set up." : learner);
 
-    bool classic = prefs->getString(PREF_LOOK) == "classic";
-    set_visible(on || !classic);
+    // Always shown: it holds the Tutorial mode switch, so hiding it when the mode is
+    // off left no obvious way to turn it back on.
+    set_visible(true);
 }
 
 } // namespace Inkscape::Tutorial

@@ -156,6 +156,7 @@ public:
 private:
     Manager();
     void load_lessons();
+    void begin_step(); // reset per-step state (dialogs seen, export marker)
     void load_progress();
     void save_progress() const;
     ToolInfo const *tool_by_target(std::string const &kind, std::string const &target) const;
@@ -170,6 +171,7 @@ private:
     std::string _load_error;
     std::set<std::string> _completed;
     std::set<std::string> _dialogs_seen; // dialogs opened since the step began
+    std::string _export_marker, _export_marker_as; // save paths when the step began
     std::string _current;
     int _step = 0;
     bool _demo_running = false;

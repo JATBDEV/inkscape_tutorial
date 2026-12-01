@@ -42,28 +42,28 @@ std::string build_css(Tokens const &t)
 {
     // clang-format off
     std::string css = R"(
-.tmr-panel { background-color: @surface; }
+.tmr-panel { background-color: @surface; font-size: 11.5pt; }
 .tmr-header { background-color: #1A1A1A; padding: 14px 18px 12px 18px; }
-.tmr-eyebrow { color: #EBCA02; font-weight: 700; font-size: 8pt; letter-spacing: 1px; }
-.tmr-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 13pt; }
+.tmr-eyebrow { color: #EBCA02; font-weight: 700; font-size: 10.4pt; letter-spacing: 1px; }
+.tmr-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 16.9pt; }
 .tmr-map { color: #F2F2F2; background-image: none; background-color: transparent; border: none; box-shadow: none; padding: 0 4px; min-height: 0; }
 .tmr-seg { background-color: #3C3C3C; min-height: 4px; border-radius: 2px; }
 .tmr-seg-on { background-color: #EBCA02; }
-.tmr-meta { color: #A9A9A9; font-size: 8pt; }
+.tmr-meta { color: #A9A9A9; font-size: 10.4pt; }
 .tmr-body { padding: 18px; }
 .tmr-text { color: @ink; }
 .tmr-num { background-color: @cobalt; color: #FFFFFF; border-radius: 11px; min-width: 22px; min-height: 22px; font-weight: 700; }
 .tmr-num-done { background-color: @teal; }
-.tmr-step-title { color: @ink; font-weight: 700; font-size: 11pt; }
+.tmr-step-title { color: @ink; font-weight: 700; font-size: 14.3pt; }
 .tmr-outline { background-image: none; background-color: @surface; color: @ink; border: 1px solid @ink; border-radius: 6px; min-height: 34px; font-weight: 700; box-shadow: none; }
 .tmr-outline:disabled { border-color: @border; color: @text3; }
 .tmr-soft { border-color: @border; }
 .tmr-hintcard { background-color: @ambertint; border-radius: 6px; padding: 12px; }
-.tmr-hint-title { color: @amber; font-weight: 700; font-size: 9pt; }
+.tmr-hint-title { color: @amber; font-weight: 700; font-size: 11.7pt; }
 .tmr-link { color: @amber; font-weight: 700; background-image: none; background-color: transparent; border: none; box-shadow: none; padding: 0; min-height: 0; }
 .tmr-recap { background-color: @tealtint; border-radius: 6px; padding: 12px; }
-.tmr-recap-title { color: @teal; font-weight: 700; font-size: 9pt; }
-.tmr-section { color: @text3; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+.tmr-recap-title { color: @teal; font-weight: 700; font-size: 11.7pt; }
+.tmr-section { color: @text3; font-size: 10.4pt; font-weight: 700; letter-spacing: 1px; }
 .tmr-row-done { color: @teal; }
 .tmr-row-current { color: @cobalt; font-weight: 700; }
 .tmr-row-future { color: @text3; }
@@ -75,11 +75,11 @@ std::string build_css(Tokens const &t)
 .tmr-card { background-image: none; background-color: @surface; border: 1px solid @border; border-radius: 10px; padding: 10px 14px; box-shadow: none; }
 .tmr-card:hover { border-color: @ink; }
 .tmr-card-title { color: @ink; font-weight: 700; }
-.tmr-tag-done { color: @teal; font-weight: 700; font-size: 8pt; }
-.tmr-tag-ready { color: @ink; font-weight: 700; font-size: 8pt; }
-.tmr-tag-locked { color: @text3; font-weight: 700; font-size: 8pt; }
+.tmr-tag-done { color: @teal; font-weight: 700; font-size: 10.4pt; }
+.tmr-tag-ready { color: @ink; font-weight: 700; font-size: 10.4pt; }
+.tmr-tag-locked { color: @text3; font-weight: 700; font-size: 10.4pt; }
 .tmr-settings { padding-top: 8px; }
-.tmr-small { color: @text3; font-size: 8pt; }
+.tmr-small { color: @text3; font-size: 10.4pt; }
 )";
     // clang-format on
     std::pair<char const *, char const *> const map[] = {
@@ -266,7 +266,7 @@ TutorialPanel::TutorialPanel()
     UI::pack_start(_nav, _back_btn, false, false);
     UI::pack_start(_nav, _next_btn, true, true);
 
-    _lock_toggle.set_label("Lock tools I haven't learned");
+    _lock_toggle.set_label("Tutorial mode (lock tools I haven't learned)");
     _lock_toggle.set_tooltip_text("Untick to use every Inkscape tool freely (for staff and experienced users).");
     _lock_toggle.signal_toggled().connect([this] {
         if (_lock_toggle.get_active() != Manager::get().enabled()) Manager::get().set_enabled(_lock_toggle.get_active());

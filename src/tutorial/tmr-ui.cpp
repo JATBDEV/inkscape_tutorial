@@ -45,18 +45,18 @@ std::string build_css(Tokens const &t)
 .tmr-tip-lock { color: #EBCA02; }
 .tmr-tip-title { color: #F2F2F2; font-weight: 700; }
 .tmr-tip-body { color: #D6D6D6; }
-.tmr-tip-meta { color: #9A9A9A; font-size: 8pt; }
+.tmr-tip-meta { color: #9A9A9A; font-size: 10.4pt; }
 
 /* Celebration toast */
 .tmr-toast { background-color: @surface; border: 1px solid @border; border-radius: 12px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15); }
-.tmr-toast-title { color: @ink; font-weight: 700; font-size: 13pt; }
+.tmr-toast-title { color: @ink; font-weight: 700; font-size: 16.9pt; }
 .tmr-toast-body { color: @text2; }
 
 /* Unlock callout */
 .tmr-callout { background-color: #1A1A1A; border-radius: 10px; padding: 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
 .tmr-callout-icon { background-color: #EBCA02; border-radius: 8px; min-width: 40px; min-height: 40px; }
-.tmr-callout-eyebrow { color: #EBCA02; font-weight: 700; font-size: 7.5pt; letter-spacing: 1px; }
-.tmr-callout-title { color: #F2F2F2; font-weight: 700; font-size: 12pt; }
+.tmr-callout-eyebrow { color: #EBCA02; font-weight: 700; font-size: 9.8pt; letter-spacing: 1px; }
+.tmr-callout-title { color: #F2F2F2; font-weight: 700; font-size: 15.6pt; }
 .tmr-callout-body { color: #D6D6D6; }
 .tmr-btn-yellow, .tmr-btn-yellow label { background-image: none; background-color: #EBCA02; color: #1A1A1A; border: none; border-radius: 6px; box-shadow: none; text-shadow: none; font-weight: 700; }
 .tmr-btn-yellow { padding: 4px 12px; min-height: 28px; }
@@ -68,24 +68,24 @@ std::string build_css(Tokens const &t)
 /* Demo controls pill */
 .tmr-pill { background-color: #1A1A1A; border-radius: 24px; padding: 6px 6px 6px 14px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); }
 .tmr-pill-title { color: #F2F2F2; font-weight: 700; }
-.tmr-pill-time { color: #9A9A9A; font-size: 8pt; }
+.tmr-pill-time { color: #9A9A9A; font-size: 10.4pt; }
 .tmr-pill-btn, .tmr-pill-btn label { background-image: none; background-color: #2A2A2A; color: #F2F2F2; box-shadow: none; text-shadow: none; font-weight: 700; }
 .tmr-pill-btn { border: none; border-radius: 16px; min-height: 30px; padding: 0 12px; }
 .tmr-pill-primary, .tmr-pill-primary label { background-color: #EBCA02; color: #1A1A1A; }
 
 /* Title strip */
 .tmr-strip { background-color: #1A1A1A; padding: 4px 16px; min-height: 32px; }
-.tmr-strip-badge { background-color: #EBCA02; color: #1A1A1A; font-weight: 800; font-size: 8pt; padding: 1px 6px; border-radius: 3px; }
+.tmr-strip-badge { background-color: #EBCA02; color: #1A1A1A; font-weight: 800; font-size: 10.4pt; padding: 1px 6px; border-radius: 3px; }
 .tmr-strip-name { color: #F2F2F2; font-weight: 700; }
 .tmr-strip-chip { background-color: #2A2A2A; border-radius: 11px; padding: 2px 10px; }
 .tmr-strip-chip-icon { color: #EBCA02; }
-.tmr-strip-chip-text { color: #F2F2F2; font-size: 8.5pt; }
-.tmr-strip-label { color: #BDBDBD; font-size: 8.5pt; }
+.tmr-strip-chip-text { color: #F2F2F2; font-size: 11.1pt; }
+.tmr-strip-label { color: #BDBDBD; font-size: 11.1pt; }
 .tmr-strip switch { background-image: none; background-color: #3A3A3A; border: none; min-height: 16px; }
 .tmr-strip switch:checked { background-color: #EBCA02; }
 .tmr-strip switch slider { background-image: none; background-color: #F2F2F2; border: none; min-width: 12px; min-height: 12px; }
 .tmr-strip switch:checked slider { background-color: #1A1A1A; }
-.tmr-avatar { background-color: #333333; color: #EBCA02; border-radius: 13px; min-width: 26px; min-height: 26px; font-weight: 700; font-size: 8pt; }
+.tmr-avatar { background-color: #333333; color: #EBCA02; border-radius: 13px; min-width: 26px; min-height: 26px; font-weight: 700; font-size: 10.4pt; }
 )";
     // clang-format on
     std::pair<char const *, char const *> const map[] = {

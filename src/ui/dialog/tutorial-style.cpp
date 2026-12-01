@@ -40,25 +40,25 @@ std::string build_css(Tokens const &t)
 {
     // clang-format off
     std::string css = R"(
-.tmrs-dialog { background-color: @surface; }
+.tmrs-dialog { background-color: @surface; font-size: 11.5pt; }
 .tmrs-header { background-color: #1A1A1A; padding: 14px 18px 12px 18px; }
-.tmrs-eyebrow { color: #EBCA02; font-weight: 700; font-size: 8pt; letter-spacing: 1px; }
-.tmrs-header-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 13pt; }
-.tmrs-header-meta { color: #A9A9A9; font-size: 8pt; }
+.tmrs-eyebrow { color: #EBCA02; font-weight: 700; font-size: 10.4pt; letter-spacing: 1px; }
+.tmrs-header-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 16.9pt; }
+.tmrs-header-meta { color: #A9A9A9; font-size: 10.4pt; }
 .tmrs-body { padding: 16px 18px; }
-.tmrs-h1 { color: @ink; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 17pt; }
-.tmrs-h2 { color: @ink; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 12pt; }
-.tmrs-section { color: @text3; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+.tmrs-h1 { color: @ink; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 22.1pt; }
+.tmrs-h2 { color: @ink; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15.6pt; }
+.tmrs-section { color: @text3; font-size: 10.4pt; font-weight: 700; letter-spacing: 1px; }
 .tmrs-text { color: @ink; }
 .tmrs-text2 { color: @text2; }
-.tmrs-small { color: @text3; font-size: 8pt; }
+.tmrs-small { color: @text3; font-size: 10.4pt; }
 .tmrs-bold { color: @ink; font-weight: 700; }
-.tmrs-stepnum { background-color: @ink; color: @surface; border-radius: 10px; min-width: 20px; min-height: 20px; font-weight: 700; font-size: 8pt; }
+.tmrs-stepnum { background-color: @ink; color: @surface; border-radius: 10px; min-width: 20px; min-height: 20px; font-weight: 700; font-size: 10.4pt; }
 
 .tmrs-continue { background-color: #1A1A1A; border-radius: 10px; padding: 14px 16px; }
-.tmrs-continue-eyebrow { color: #EBCA02; font-weight: 700; font-size: 8pt; letter-spacing: 1px; }
-.tmrs-continue-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 12pt; }
-.tmrs-continue-meta { color: #BDBDBD; font-size: 8pt; }
+.tmrs-continue-eyebrow { color: #EBCA02; font-weight: 700; font-size: 10.4pt; letter-spacing: 1px; }
+.tmrs-continue-title { color: #F2F2F2; font-family: "Archivo", sans-serif; font-weight: 700; font-size: 15.6pt; }
+.tmrs-continue-meta { color: #BDBDBD; font-size: 10.4pt; }
 .tmrs-yellow { background-image: none; background-color: #EBCA02; color: #1A1A1A; border: none; border-radius: 6px; min-height: 32px; font-weight: 700; box-shadow: none; }
 
 .tmrs-radio { background-image: none; background-color: @surface; border: 1px solid @border; border-radius: 10px; padding: 10px 12px; box-shadow: none; }
@@ -66,20 +66,20 @@ std::string build_css(Tokens const &t)
 .tmrs-radio-on { background-color: @yellowtint; border: 2px solid #EBCA02; }
 .tmrs-radio-on:hover { border-color: #EBCA02; }
 
-.tmrs-chip { background-image: none; background-color: @surface; color: @ink; border: 1px solid @border; border-radius: 14px; padding: 2px 10px; min-height: 24px; font-weight: 700; font-size: 9pt; box-shadow: none; }
+.tmrs-chip { background-image: none; background-color: @surface; color: @ink; border: 1px solid @border; border-radius: 14px; padding: 2px 10px; min-height: 24px; font-weight: 700; font-size: 11.7pt; box-shadow: none; }
 .tmrs-chip-on { background-color: @primary_bg; color: @primary_fg; border-color: @primary_bg; }
 
-.tmrs-track { color: @text3; font-size: 8pt; font-weight: 700; letter-spacing: 1px; }
+.tmrs-track { color: @text3; font-size: 10.4pt; font-weight: 700; letter-spacing: 1px; }
 .tmrs-arrow { color: @text3; }
 .tmrs-module { background-image: none; background-color: @surface; border: 1px solid @border; border-radius: 10px; padding: 12px 14px; box-shadow: none; }
 .tmrs-module:hover { border-color: @ink; }
 .tmrs-module-done { border-color: @teal; }
 .tmrs-module-selected { border: 2px solid @cobalt; }
-.tmrs-tag-done { color: @teal; font-weight: 700; font-size: 8pt; }
-.tmrs-tag-progress { color: @cobalt; font-weight: 700; font-size: 8pt; }
-.tmrs-tag-ready { color: @ink; font-weight: 700; font-size: 8pt; }
-.tmrs-tag-locked { color: @text3; font-weight: 700; font-size: 8pt; }
-.tmrs-tag-soon { color: @text3; font-weight: 700; font-size: 8pt; font-style: italic; }
+.tmrs-tag-done { color: @teal; font-weight: 700; font-size: 10.4pt; }
+.tmrs-tag-progress { color: @cobalt; font-weight: 700; font-size: 10.4pt; }
+.tmrs-tag-ready { color: @ink; font-weight: 700; font-size: 10.4pt; }
+.tmrs-tag-locked { color: @text3; font-weight: 700; font-size: 10.4pt; }
+.tmrs-tag-soon { color: @text3; font-weight: 700; font-size: 10.4pt; font-style: italic; }
 .tmrs-detail { background-color: @muted; border-top: 1px solid @border; padding: 14px 18px; }
 .tmrs-lesson-done { color: @teal; }
 .tmrs-lesson-now { color: @ink; font-weight: 700; }
@@ -90,11 +90,11 @@ std::string build_css(Tokens const &t)
 .tmrs-icon-pass { color: @teal; font-weight: 700; }
 .tmrs-icon-fix { color: @amber; font-weight: 700; }
 .tmrs-icon-staff { color: @cobalt; font-weight: 700; }
-.tmrs-count-pass { color: @teal; background-color: @tealtint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 8pt; }
-.tmrs-count-fix { color: @amber; background-color: @ambertint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 8pt; }
-.tmrs-count-staff { color: @cobalt; background-color: @cobalttint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 8pt; }
+.tmrs-count-pass { color: @teal; background-color: @tealtint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 10.4pt; }
+.tmrs-count-fix { color: @amber; background-color: @ambertint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 10.4pt; }
+.tmrs-count-staff { color: @cobalt; background-color: @cobalttint; border-radius: 10px; padding: 1px 8px; font-weight: 700; font-size: 10.4pt; }
 .tmrs-signoff { background-color: @cobalttint; border-radius: 10px; padding: 12px 14px; }
-.tmrs-gate { color: @amber; font-weight: 700; font-size: 8pt; }
+.tmrs-gate { color: @amber; font-weight: 700; font-size: 10.4pt; }
 .tmrs-error { color: @amber; font-weight: 700; }
 .tmrs-ok { color: @teal; font-weight: 700; }
 
