@@ -65,7 +65,7 @@ The laser runs layers in order, so engrave goes first and cut goes last.
 - Hint: Double-click a layer name to rename it.
 - Hint: Cut goes last so parts do not drop out before the other jobs run.
 - Demo: dialog layers
-- Solve: layer 1-engrave; layer 2-score; layer 3-cut
+- Solve: dialog layers; expect-dialog layers; layer 1-engrave; layer 2-score; layer 3-cut
 
 ```check
 layer: {names_in_order: ["1-engrave", "2-score", "3-cut"]}

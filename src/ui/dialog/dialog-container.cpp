@@ -282,6 +282,7 @@ DialogNotebook *DialogContainer::tutorial_neighbour_notebook(const Glib::ustring
         return last;
     }
     auto below = Gtk::make_managed<DialogNotebook>(this);
+    below->set_size_request(-1, 320); // tall enough to notice and use, not a thin strip
     column->append(*below);
     return below;
 }

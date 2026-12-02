@@ -43,6 +43,9 @@
 #include "object/sp-namedview.h"
 #include "object/sp-root.h"
 #include "tutorial/tutorial-manager.h"
+#include "ui/dialog/dialog-base.h"
+#include "ui/dialog/dialog-container.h"
+#include "ui/dialog/dialog-manager.h"
 #include "util/units.h"
 #include "xml/node.h"
 #include "xml/repr.h"
@@ -62,6 +65,7 @@ struct Runner
     int step = -1;
     int pass = 0, fail = 0, skip = 0;
     std::string step_note;
+    std::vector<std::string> expect_dialogs; // dialogs that must be open and visible after this step
 
     static SPDesktop *dt()
     {
@@ -255,11 +259,97 @@ struct Runner
             DocumentUndo::done(doc, "self-test", "");
             return "";
         }
+        if (op == "expect-dialog" && w.size() == 2) {
+            auto info = Manager::get().tool_info(w[1]);
+            if (!info) return "unknown dialog " + w[1];
+            expect_dialogs.push_back(info->target);
+            return "";
+        }
         if (op == "saved" && w.size() >= 2) {
             Manager::get().note_saved(rest_of(w, 1));
             return "";
         }
         return "unknown solve command: " + cmd;
+    }
+
+    /// Every dialog the step expects must be open in this window and big enough to see.
+    std::string check_dialogs()
+    {
+        auto desktop = dt();
+        auto container = desktop ? desktop->getContainer() : nullptr;
+        for (auto const &target : expect_dialogs) {
+            auto d = container ? container->get_dialog(target) : nullptr;
+            if (!d) d = UI::Dialog::DialogManager::singleton().find_floating_dialog(target);
+            if (!d) return target + " did not open";
+            if (!d->get_mapped()) return target + " opened but is hidden behind another tab";
+            if (d->get_allocated_height() < 150) {
+                return target + " opened but is only " + std::to_string(d->get_allocated_height()) +
+                       " px tall (too small to notice)";
+            }
+        }
+        return "";
+    }
+
+    /// Restarting the app mid-lesson must bring the lesson drawing back.
+    void resume_test()
+    {
+        auto &m = Manager::get();
+        Lesson const *with_file = nullptr;
+        for (auto const &l : m.lessons()) {
+            if (!l.setup.empty() && l.steps.size() > 2) {
+                with_file = &l;
+                break;
+            }
+        }
+        if (!with_file) {
+            finish();
+            return;
+        }
+        log("");
+        log("== resume after a restart (" + with_file->id + ")");
+        m.start(with_file->id, dt());
+        m.advance();
+        m.advance();
+        auto lesson_id = with_file->id;
+        Glib::signal_timeout().connect_once(
+            [this, lesson_id] {
+                // A restart leaves the learner in a blank drawing.
+                auto app = InkscapeApplication::instance();
+                if (auto blank = app->document_new()) app->window_open(blank);
+                Glib::signal_timeout().connect_once(
+                    [this, lesson_id] {
+                        Manager::get().resume(dt());
+                        Glib::signal_timeout().connect_once(
+                            [this, lesson_id] {
+                                auto &mm = Manager::get();
+                                auto lesson = mm.find_lesson(lesson_id);
+                                auto doc = dt() ? dt()->getDocument() : nullptr;
+                                bool step_kept = mm.current() && mm.current()->id == lesson_id && mm.current_step() == 2;
+                                // The starter drawing has the objects the next steps name.
+                                bool drawing_back = false;
+                                if (doc && lesson) {
+                                    for (auto const &solve : lesson->steps[2].solves) {
+                                        for (auto const &w : words(solve)) {
+                                            if (doc->getObjectById(w)) drawing_back = true;
+                                        }
+                                    }
+                                }
+                                if (step_kept && drawing_back) {
+                                    ++pass;
+                                    log("  PASS the lesson drawing came back at the same step");
+                                } else {
+                                    ++fail;
+                                    log(std::string("  FAIL resume: ") +
+                                        (step_kept ? "" : "the step was not kept; ") +
+                                        (drawing_back ? "" : "the lesson drawing did not come back"));
+                                }
+                                finish();
+                            },
+                            1500);
+                    },
+                    1500);
+            },
+            1500);
     }
 
     void finish()
@@ -277,7 +367,7 @@ struct Runner
     void next_lesson()
     {
         if (lesson >= lesson_ids.size()) {
-            finish();
+            resume_test();
             return;
         }
         auto &m = Manager::get();
@@ -304,6 +394,7 @@ struct Runner
         bool skipped = false;
         std::string error;
         step_note.clear();
+        expect_dialogs.clear();
         for (auto const &line : s.solves) {
             for (auto const &cmd : split_cmds(line)) {
                 if (error.empty()) error = run(cmd, skipped);
@@ -351,7 +442,12 @@ struct Runner
             [this, lesson_id, at, name] {
                 auto &mm = Manager::get();
                 bool moved = !mm.current() || mm.current()->id != lesson_id || mm.current_step() != at;
-                if (moved) {
+                std::string dialog_problem = check_dialogs();
+                if (!dialog_problem.empty()) {
+                    ++fail;
+                    log("  FAIL " + name + ": " + dialog_problem);
+                    if (!moved) mm.advance();
+                } else if (moved) {
                     ++pass;
                     log("  PASS " + name);
                     // A step after this one that ticked itself before any answer was given is

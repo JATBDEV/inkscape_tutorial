@@ -39,12 +39,12 @@ all_objects: {inside_page: true}
 ## Step: hidden
 Show and unlock every layer.
 1. Open Layers and Objects (Shift+Ctrl+L).
-2. Click each closed eye to show its layer and each padlock to unlock it.
+2. It opens below the Tutorial panel. Click each closed eye to show its layer and each padlock to unlock it.
 
 - Hint: Eye icon means visible, padlock means locked.
 - Hint: Click each to switch it.
 - Demo: dialog layers
-- Solve: css layer2 display inline
+- Solve: dialog layers; expect-dialog layers; css layer2 display inline
 
 ```check
 all_objects: {visible: true, locked: false}

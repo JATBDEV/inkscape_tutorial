@@ -31,7 +31,7 @@ Remove the grey fill from the square.
 - Hint: The colour strip is the row of swatches along the bottom of the window.
 - Hint: The X means no paint. A plain click sets the fill.
 - Demo: select sq; dialog fill-and-stroke; set sq fill none
-- Solve: css sq fill none
+- Solve: dialog fill-and-stroke; expect-dialog fill-and-stroke; css sq fill none
 
 ```check
 object: {id: sq, fill: none}

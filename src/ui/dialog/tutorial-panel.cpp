@@ -336,6 +336,12 @@ TutorialPanel::TutorialPanel()
         w->set_no_show_all(true);
     }
     Tutorial::SelfTest::maybe_start(); // only when TMR_SELFTEST is set
+    // A lesson left half done last time: bring its drawing back (once per run).
+    static bool resumed = false;
+    if (!resumed && !Tutorial::SelfTest::active()) {
+        resumed = true;
+        Glib::signal_idle().connect_once([this] { Manager::get().resume(work_desktop()); });
+    }
     _continue_btn.hide();
     rebuild();
 }

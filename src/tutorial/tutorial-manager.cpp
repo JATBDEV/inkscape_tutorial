@@ -480,6 +480,21 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
     }
 }
 
+void Manager::resume(SPDesktop *desktop)
+{
+    auto lesson = current();
+    if (!lesson || current_finished() || !desktop) return;
+    if (!lesson->setup.empty()) {
+        open_setup_file(*lesson, desktop, true); // the drawing the steps are about
+    } else if (_step > 0) {
+        // Nothing to reopen: the earlier steps were done in a drawing that is gone, so start over.
+        _step = 0;
+        begin_step();
+        save_progress();
+        _changed.emit();
+    }
+}
+
 void Manager::leave()
 {
     _current.clear();
@@ -551,7 +566,8 @@ Lesson const *Manager::next_lesson() const
 }
 
 /// Copy the starter file into the profile folder (so the original stays clean) and open it.
-void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop)
+/// keep_work: reopen the learner's working copy if there is one, instead of a fresh copy.
+void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool keep_work)
 {
     auto app = InkscapeApplication::instance();
     auto src_path = Glib::build_filename(data_dir(), lesson.setup);
@@ -562,11 +578,14 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop)
     auto work_dir = IO::Resource::profile_path("tutorial-work");
     g_mkdir_with_parents(work_dir.c_str(), 0755);
     auto dst_path = Glib::build_filename(work_dir, Glib::path_get_basename(src_path));
-    try {
-        Gio::File::create_for_path(src_path)->copy(Gio::File::create_for_path(dst_path), Gio::FILE_COPY_OVERWRITE);
-    } catch (Glib::Error const &e) {
-        g_warning("Tutorial: could not copy starter file: %s", e.what().c_str());
-        return;
+    if (!keep_work || !Glib::file_test(dst_path, Glib::FILE_TEST_EXISTS)) {
+        try {
+            Gio::File::create_for_path(src_path)->copy(Gio::File::create_for_path(dst_path),
+                                                       Gio::FILE_COPY_OVERWRITE);
+        } catch (Glib::Error const &e) {
+            g_warning("Tutorial: could not copy starter file: %s", e.what().c_str());
+            return;
+        }
     }
     auto doc = app->document_open(Gio::File::create_for_path(dst_path));
     if (!doc) return;

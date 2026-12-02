@@ -109,6 +109,9 @@ public:
     /// Start (or restart) a lesson. Opens its starter file if it has one.
     void start(std::string const &lesson_id, SPDesktop *desktop);
     void leave();
+    /// On startup: if a lesson was left half done, reopen its drawing (the learner's working copy),
+    /// or restart it from step 1 when it has no drawing of its own to go back to.
+    void resume(SPDesktop *desktop);
     /// Move to the next step; finishing the last step completes the lesson.
     void advance();
     /// Go back one step (never un-completes a lesson).
@@ -171,7 +174,7 @@ private:
     ToolInfo const *tool_by_target(std::string const &kind, std::string const &target) const;
     ToolInfo const *tool_by_name(std::string const &name) const;
     std::string locked_message(std::string const &friendly, std::string const &fallback) const;
-    void open_setup_file(Lesson const &lesson, SPDesktop *desktop);
+    void open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool keep_work = false);
     std::vector<SPItem *> all_items(SPDocument *doc) const;
     Result match_item(SPItem *item, std::vector<Arg> const &args, bool skip_counts) const;
 

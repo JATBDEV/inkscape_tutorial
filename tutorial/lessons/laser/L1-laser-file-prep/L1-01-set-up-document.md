@@ -16,7 +16,7 @@ Open Document Properties.
 - Hint: It is near the bottom of the File menu.
 - Hint: Press Shift+Ctrl+D.
 - Demo: dialog document-properties
-- Solve: dialog document-properties
+- Solve: dialog document-properties; expect-dialog document-properties
 
 ```check
 dialog_open: document-properties

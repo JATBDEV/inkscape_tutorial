@@ -54,4 +54,7 @@ TMR tutorial self-test
   PASS build
   PASS export
 
-RESULT: 33 passed, 0 failed, 1 skipped
+== resume after a restart (L1-03-cut-lines-are-strokes)
+  PASS the lesson drawing came back at the same step
+
+RESULT: 34 passed, 0 failed, 1 skipped
