@@ -13,6 +13,7 @@ Use the text tool and type your name.
 
 - Hint: The text tool is the big letter A.
 - Hint: Click on the page, then type.
+- Demo: tool text
 
 ```check
 count: {type: text, min: 1}

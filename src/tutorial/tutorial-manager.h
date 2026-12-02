@@ -158,6 +158,8 @@ public:
     sigc::signal<void(int)> &signal_step_passed() { return _step_passed; }
     /// A lesson was completed for the first time, with what it unlocks.
     sigc::signal<void(std::string, std::vector<std::string>)> &signal_lesson_completed() { return _lesson_completed; }
+    /// A lesson was started, with the things it unlocks that the learner didn't have yet.
+    sigc::signal<void(std::string, std::vector<std::string>)> &signal_lesson_started() { return _lesson_started; }
 
 private:
     Manager();
@@ -186,6 +188,7 @@ private:
     sigc::signal<void()> _changed;
     sigc::signal<void(int)> _step_passed;
     sigc::signal<void(std::string, std::vector<std::string>)> _lesson_completed;
+    sigc::signal<void(std::string, std::vector<std::string>)> _lesson_started;
 };
 
 } // namespace Inkscape::Tutorial

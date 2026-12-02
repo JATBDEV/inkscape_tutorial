@@ -90,7 +90,7 @@ private:
     SPDesktopWidget *_dtw;
 
     // Ring and ghost cursor (base child, fills the canvas)
-    Gtk::DrawingArea _draw;
+    Gtk::Box _draw; // no window of its own: never catches clicks meant for the canvas
     bool _demo_on = false;
     DemoVisual _visual;
 
@@ -98,17 +98,17 @@ private:
     Gtk::Box _toast{Gtk::ORIENTATION_VERTICAL};
     Gtk::Overlay _toast_overlay;
     Gtk::Box _toast_content{Gtk::ORIENTATION_VERTICAL};
-    Gtk::DrawingArea _toast_tick;
+    Gtk::Box _toast_tick; // no window of its own: never catches clicks meant for the canvas
     Gtk::Label _toast_title;
     Gtk::Label _toast_body;
-    Gtk::DrawingArea _confetti;
+    Gtk::Box _confetti; // no window of its own: never catches clicks meant for the canvas
     gint64 _toast_start = 0;
     bool _confetti_on = true;
     sigc::connection _toast_timer;
 
     // Unlock callout
     Gtk::Box _callout{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::DrawingArea _callout_arrow;
+    Gtk::Box _callout_arrow; // no window of its own: never catches clicks meant for the canvas
     Gtk::Box _callout_card{Gtk::ORIENTATION_VERTICAL};
     Gtk::Box _callout_icon_box;
     Gtk::Image _callout_icon;
@@ -122,9 +122,9 @@ private:
 
     // Demo control pill
     Gtk::Box _pill{Gtk::ORIENTATION_HORIZONTAL};
-    Gtk::DrawingArea _live_dot;
+    Gtk::Box _live_dot; // no window of its own: never catches clicks meant for the canvas
     Gtk::Label _pill_title;
-    Gtk::DrawingArea _pill_progress;
+    Gtk::Box _pill_progress; // no window of its own: never catches clicks meant for the canvas
     Gtk::Label _pill_time;
     Gtk::Button _pause_btn;
     Gtk::Button _replay_btn;

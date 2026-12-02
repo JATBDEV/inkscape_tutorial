@@ -85,7 +85,9 @@ std::string build_css(Tokens const &t)
 .tmr-strip switch:checked { background-color: #EBCA02; }
 .tmr-strip switch slider { background-image: none; background-color: #F2F2F2; border: none; min-width: 12px; min-height: 12px; }
 .tmr-strip switch:checked slider { background-color: #1A1A1A; }
-.tmr-avatar { background-color: #333333; color: #EBCA02; border-radius: 13px; min-width: 26px; min-height: 26px; font-weight: 700; font-size: 10.4pt; }
+.tmr-avatar { background-image: none; background-color: #333333; color: #EBCA02; border: none; box-shadow: none; border-radius: 13px; min-width: 26px; min-height: 26px; padding: 0 8px; font-weight: 700; font-size: 10.4pt; }
+.tmr-avatar:hover { background-color: #4A4A4A; }
+.tmr-avatar-empty { color: #F2F2F2; font-weight: 400; }
 )";
     // clang-format on
     std::pair<char const *, char const *> const map[] = {

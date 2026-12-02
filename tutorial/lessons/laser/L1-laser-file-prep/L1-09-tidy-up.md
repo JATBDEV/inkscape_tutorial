@@ -24,6 +24,7 @@ Zoom out and delete anything outside the page.
 
 - Hint: Press 4 to see everything, 5 to fit the page.
 - Hint: Drag a box around the outside objects and press Delete.
+- Demo: tool select; select offpage
 
 ```check
 all_objects: {inside_page: true}
@@ -34,6 +35,7 @@ Open the Layers panel, unlock and show every layer, then delete anything hidden 
 
 - Hint: Eye icon means visible, padlock means locked.
 - Hint: Click each to switch it.
+- Demo: dialog layers
 
 ```check
 all_objects: {visible: true, locked: false}
@@ -44,6 +46,7 @@ There are tiny dots under 0.5 mm. Find and delete them.
 
 - Hint: Zoom in on the bottom right.
 - Hint: Edit, Select Same, Stroke Colour can help.
+- Demo: tool select; select dot1
 
 ```check
 all_objects: {min_size_mm: 0.5}
@@ -54,6 +57,7 @@ Name each layer after its job: 1-engrave, 2-score, 3-cut.
 
 - Hint: Double-click a layer name.
 - Hint: Engrave first, cut last.
+- Demo: dialog layers
 
 ```check
 layer: {names_in_order: ["1-engrave", "2-score", "3-cut"]}

@@ -17,6 +17,7 @@
 #define SEEN_TUTORIAL_TITLE_STRIP_H
 
 #include <gtkmm/box.h>
+#include <gtkmm/button.h>
 #include <gtkmm/label.h>
 #include <gtkmm/switch.h>
 #include <sigc++/connection.h>
@@ -33,6 +34,7 @@ public:
 
 private:
     void refresh();
+    void ask_name();
 
     Gtk::Label _badge;
     Gtk::Label _name;
@@ -42,7 +44,7 @@ private:
     Gtk::Box _toggle_box{Gtk::ORIENTATION_HORIZONTAL};
     Gtk::Label _toggle_label;
     Gtk::Switch _toggle;
-    Gtk::Label _avatar;
+    Gtk::Button _avatar; // initials; click to set your name
 
     bool _updating = false;
     sigc::connection _changed;

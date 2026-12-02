@@ -13,6 +13,7 @@ Open Document Properties from the File menu.
 
 - Hint: It is near the bottom of the File menu.
 - Hint: Press Shift+Ctrl+D.
+- Demo: dialog document-properties
 
 ```check
 dialog_open: document-properties
@@ -23,6 +24,7 @@ Set the display units and page units to mm.
 
 - Hint: Look for a box labelled Units.
 - Hint: Choose mm from the list.
+- Demo: dialog document-properties
 
 ```check
 doc: {units: mm}
@@ -33,6 +35,7 @@ Set the page to {{bed_mm[0]}} wide by {{bed_mm[1]}} high. This is the size of th
 
 - Hint: Type the numbers in the Width and Height boxes.
 - Hint: Width first, then height.
+- Demo: dialog document-properties
 
 ```check
 doc: {width_mm: {equals: "{{bed_mm[0]}}", tol: 0.5}, height_mm: {equals: "{{bed_mm[1]}}", tol: 0.5}}

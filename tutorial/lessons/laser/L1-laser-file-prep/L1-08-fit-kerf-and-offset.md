@@ -24,6 +24,7 @@ Select the slot and shrink it with Path, Inset until it is {{fit.slot_mm}} mm wi
 
 - Hint: Ctrl and ( shrinks the shape.
 - Hint: If it got too small, undo and set the step amount in Preferences, Steps.
+- Demo: tool select; select slot
 
 ```check
 object: {id: slot, width_mm: {equals: "{{fit.slot_mm}}", tol: 0.03}}
@@ -34,6 +35,7 @@ Do the opposite for the tab on the second part: grow it with Outset until it is 
 
 - Hint: Ctrl and ) grows the shape.
 - Hint: Check the width in the top bar after each step.
+- Demo: tool select; select tab
 
 ```check
 object: {id: tab, width_mm: {equals: "{{fit.tab_mm}}", tol: 0.03}}

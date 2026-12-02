@@ -14,6 +14,7 @@ Pick the node tool, then click the open shape.
 
 - Hint: Press N.
 - Hint: It is the second tool in the toolbox.
+- Demo: tool node; select shape
 
 ```check
 tool_active: node
@@ -24,6 +25,7 @@ Click the two end nodes of the shape, the ones with a gap between them.
 
 - Hint: Zoom in on the top left corner.
 - Hint: Hold Shift to add the second node.
+- Demo: tool node; select shape
 
 ```check
 selected_nodes: {count: 2}

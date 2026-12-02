@@ -130,6 +130,7 @@ TutorialWelcome::TutorialWelcome()
     });
 
     show_all_children();
+    _continue.set_no_show_all(true); // hidden for first-timers; the dock's show_all() must not reveal it
     rebuild();
 }
 

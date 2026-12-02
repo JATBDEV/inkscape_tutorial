@@ -59,12 +59,14 @@
         <say>Open Document Properties from the File menu.</say>
         <hint>It is near the bottom of the File menu.</hint>
         <hint>Press Shift+Ctrl+D.</hint>
+        <demo>dialog document-properties</demo>
         <check name="dialog_open" value="document-properties"/>
       </step>
       <step id="set-units">
         <say>Set the display units and page units to mm.</say>
         <hint>Look for a box labelled Units.</hint>
         <hint>Choose mm from the list.</hint>
+        <demo>dialog document-properties</demo>
         <check name="doc">
           <arg key="units" value="mm"/>
         </check>
@@ -73,6 +75,7 @@
         <say>Set the page to 600 wide by 300 high. This is the size of the laser bed.</say>
         <hint>Type the numbers in the Width and Height boxes.</hint>
         <hint>Width first, then height.</hint>
+        <demo>dialog document-properties</demo>
         <check name="doc">
           <arg key="width_mm" equals="600" tol="0.5"/>
           <arg key="height_mm" equals="300" tol="0.5"/>
@@ -90,6 +93,7 @@
         <say>Pick the rectangle tool and drag out any rectangle on the page.</say>
         <hint>The rectangle tool is the square icon.</hint>
         <hint>Press R on the keyboard.</hint>
+        <demo>tool rect</demo>
         <check name="count">
           <arg key="type" value="rect"/>
           <arg key="min" value="1"/>
@@ -99,6 +103,7 @@
         <say>Switch to the select tool. In the top bar set W and H to 60 mm each.</say>
         <hint>Click the rectangle with the select tool first.</hint>
         <hint>Type 60 in W, press Tab, type 60 in H, press Enter.</hint>
+        <demo>tool select</demo>
         <check name="object">
           <arg key="type" value="rect"/>
           <arg key="width_mm" equals="60" tol="0.1"/>
@@ -109,6 +114,7 @@
         <say>Draw a circle, then make it exactly 6 mm wide and 6 mm high.</say>
         <hint>Use the ellipse tool (press E).</hint>
         <hint>Same W and H boxes as before.</hint>
+        <demo>tool ellipse</demo>
         <check name="object">
           <arg key="type" value="ellipse"/>
           <arg key="width_mm" equals="6" tol="0.1"/>
@@ -124,6 +130,7 @@
         <say>Click the square so it is selected.</say>
         <hint>Use the arrow tool.</hint>
         <hint>Click on the edge of the square.</hint>
+        <demo>tool select; select sq</demo>
         <check name="selected">
           <arg key="id" value="sq"/>
         </check>
@@ -132,6 +139,7 @@
         <say>Open Fill and Stroke. On the Fill tab click the X to remove the fill.</say>
         <hint>Shift+Ctrl+F opens the dialog.</hint>
         <hint>The X means no paint.</hint>
+        <demo>select sq; dialog fill-and-stroke; set sq fill none</demo>
         <check name="object">
           <arg key="id" value="sq"/>
           <arg key="fill" value="none"/>
@@ -150,6 +158,7 @@
         <say>On the Stroke style tab set the width to 0.1 mm or less.</say>
         <hint>Check the unit says mm.</hint>
         <hint>Type the number, then press Tab.</hint>
+        <demo>select sq; set sq stroke-width 0.1</demo>
         <check name="object">
           <arg key="id" value="sq"/>
           <arg key="stroke_width_mm" max="0.1"/>
@@ -163,6 +172,7 @@
         <say>Make the line called "fold" a thin blue stroke, so it scores rather than cuts.</say>
         <hint>Same dialog as last time.</hint>
         <hint>Only the stroke colour changes.</hint>
+        <demo>select fold; set fold stroke #0000ff</demo>
         <check name="object">
           <arg key="id" value="fold"/>
           <arg key="stroke" value="#0000ff"/>
@@ -173,6 +183,7 @@
         <say>Make the star solid black with no outline, so it engraves.</say>
         <hint>Fill tab: flat colour, black.</hint>
         <hint>Stroke paint tab: click the X for none.</hint>
+        <demo>select star; set star fill #000000; set star stroke none</demo>
         <check name="object">
           <arg key="id" value="star"/>
           <arg key="fill" value="#000000"/>
@@ -183,6 +194,7 @@
         <say>A shape must not be both a cut and an engrave. Check the circle only has a stroke.</say>
         <hint>If it has a fill, remove it.</hint>
         <hint>Open Fill and Stroke and click the X on the Fill tab.</hint>
+        <demo>select hole; set hole fill none</demo>
         <check name="object">
           <arg key="id" value="hole"/>
           <arg key="fill" value="none"/>
@@ -192,6 +204,7 @@
         <say>Rename the layers so the running order is engrave, then score, then cut.</say>
         <hint>Double-click a layer name to rename it.</hint>
         <hint>Cut goes last so parts do not drop out before the other jobs run.</hint>
+        <demo>dialog layers</demo>
         <check name="layer">
           <arg key="names_in_order" value="1-engrave|2-score|3-cut" list="true"/>
         </check>
@@ -206,6 +219,7 @@
         <say>Use the text tool and type your name.</say>
         <hint>The text tool is the big letter A.</hint>
         <hint>Click on the page, then type.</hint>
+        <demo>tool text</demo>
         <check name="count">
           <arg key="type" value="text"/>
           <arg key="min" value="1"/>
@@ -254,12 +268,14 @@
         <say>Pick the node tool, then click the open shape.</say>
         <hint>Press N.</hint>
         <hint>It is the second tool in the toolbox.</hint>
+        <demo>tool node; select shape</demo>
         <check name="tool_active" value="node"/>
       </step>
       <step id="find-ends">
         <say>Click the two end nodes of the shape, the ones with a gap between them.</say>
         <hint>Zoom in on the top left corner.</hint>
         <hint>Hold Shift to add the second node.</hint>
+        <demo>tool node; select shape</demo>
         <check name="selected_nodes">
           <arg key="count" value="2"/>
         </check>
@@ -293,6 +309,7 @@
         <say>Select both circles.</say>
         <hint>Click one, hold Shift, click the other.</hint>
         <hint>Or drag a box around both.</hint>
+        <demo>tool select; select c1</demo>
         <check name="selected">
           <arg key="count" value="2"/>
           <arg key="type" value="ellipse"/>
@@ -325,6 +342,7 @@
         <say>Sometimes two copies sit exactly on top of each other. Use Edit, Select All and watch the count at the bottom. Delete any extra copy.</say>
         <hint>Drag one aside to see if there is another underneath.</hint>
         <hint>The status bar tells you how many objects are selected.</hint>
+        <demo>tool select; select dup2</demo>
         <check name="all_objects">
           <arg key="unique_geometry" value="true"/>
         </check>
@@ -346,6 +364,7 @@
         <say>Select the slot and shrink it with Path, Inset until it is 2.85 mm wide.</say>
         <hint>Ctrl and ( shrinks the shape.</hint>
         <hint>If it got too small, undo and set the step amount in Preferences, Steps.</hint>
+        <demo>tool select; select slot</demo>
         <check name="object">
           <arg key="id" value="slot"/>
           <arg key="width_mm" equals="2.85" tol="0.03"/>
@@ -355,6 +374,7 @@
         <say>Do the opposite for the tab on the second part: grow it with Outset until it is 3.15 mm wide.</say>
         <hint>Ctrl and ) grows the shape.</hint>
         <hint>Check the width in the top bar after each step.</hint>
+        <demo>tool select; select tab</demo>
         <check name="object">
           <arg key="id" value="tab"/>
           <arg key="width_mm" equals="3.15" tol="0.03"/>
@@ -376,6 +396,7 @@
         <say>Zoom out and delete anything outside the page.</say>
         <hint>Press 4 to see everything, 5 to fit the page.</hint>
         <hint>Drag a box around the outside objects and press Delete.</hint>
+        <demo>tool select; select offpage</demo>
         <check name="all_objects">
           <arg key="inside_page" value="true"/>
         </check>
@@ -384,6 +405,7 @@
         <say>Open the Layers panel, unlock and show every layer, then delete anything hidden you do not need.</say>
         <hint>Eye icon means visible, padlock means locked.</hint>
         <hint>Click each to switch it.</hint>
+        <demo>dialog layers</demo>
         <check name="all_objects">
           <arg key="visible" value="true"/>
           <arg key="locked" value="false"/>
@@ -393,6 +415,7 @@
         <say>There are tiny dots under 0.5 mm. Find and delete them.</say>
         <hint>Zoom in on the bottom right.</hint>
         <hint>Edit, Select Same, Stroke Colour can help.</hint>
+        <demo>tool select; select dot1</demo>
         <check name="all_objects">
           <arg key="min_size_mm" value="0.5"/>
         </check>
@@ -401,6 +424,7 @@
         <say>Name each layer after its job: 1-engrave, 2-score, 3-cut.</say>
         <hint>Double-click a layer name.</hint>
         <hint>Engrave first, cut last.</hint>
+        <demo>dialog layers</demo>
         <check name="layer">
           <arg key="names_in_order" value="1-engrave|2-score|3-cut" list="true"/>
         </check>

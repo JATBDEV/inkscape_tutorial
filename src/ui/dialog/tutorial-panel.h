@@ -67,6 +67,7 @@ private:
     Gtk::Box _actions{Gtk::ORIENTATION_HORIZONTAL};
     Gtk::Button _demo_btn;
     Gtk::Button _hint_btn;
+    Gtk::Button _continue_btn; // read-only or unchecked steps only
     Gtk::Box _hint_card{Gtk::ORIENTATION_VERTICAL};
     Gtk::Label _hint_title;
     Gtk::Label _hint_text;
@@ -95,6 +96,7 @@ private:
     std::string _shown_lesson;
     int _shown_step = -1;
     sigc::connection _tick;
+    sigc::connection _auto_next; // moves on shortly after a step passes
     sigc::connection _changed;
 };
 

@@ -97,6 +97,13 @@ bool DemoRunner::parse(std::string const &demo, SPDesktop *desktop)
             s.kind = Step::Kind::Tool;
             s.friendly = w[1];
             s.target = info->target;
+        } else if (w.size() == 2 && w[0] == "dialog") {
+            // dialog <friendly-dialog>: opens it, e.g. "dialog document-properties"
+            auto info = Manager::get().tool_info(w[1]);
+            if (!info || info->kind != "dialog" || info->target.empty()) return false;
+            s.kind = Step::Kind::Dialog;
+            s.friendly = w[1];
+            s.target = info->target;
         } else if (w.size() == 2 && w[0] == "select") {
             // select <id>
             if (!cast<SPItem>(doc->getObjectById(w[1]))) return false;
@@ -182,6 +189,8 @@ Glib::ustring DemoRunner::tag_for(Step const &step) const
     switch (step.kind) {
         case Step::Kind::Set:
             return "Changing " + step.property + "…";
+        case Step::Kind::Dialog:
+            return "Opening " + Manager::get().friendly_label(step.friendly) + "…";
         case Step::Kind::Tool:
         case Step::Kind::Select:
         default:
@@ -217,6 +226,11 @@ void DemoRunner::perform(Step const &step)
     switch (step.kind) {
         case Step::Kind::Tool:
             set_active_tool(_desktop, step.target);
+            break;
+        case Step::Kind::Dialog:
+            if (auto win = _desktop->getInkscapeWindow()) {
+                win->activate_action("dialog-open", Glib::Variant<Glib::ustring>::create(step.target));
+            }
             break;
         case Step::Kind::Select:
             if (auto item = cast<SPItem>(doc->getObjectById(step.id))) {

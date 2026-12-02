@@ -460,6 +460,11 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
 {
     auto lesson = find_lesson(lesson_id);
     if (!lesson) return;
+    // What this lesson gives the learner that they didn't have before it started.
+    std::vector<std::string> fresh;
+    for (auto const &u : lesson->unlocks) {
+        if (!unlocked(u)) fresh.push_back(u);
+    }
     _current = lesson_id;
     _step = 0;
     begin_step();
@@ -468,6 +473,9 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
         open_setup_file(*lesson, desktop);
     }
     _changed.emit();
+    if (!fresh.empty()) {
+        _lesson_started.emit(lesson->id, fresh); // announce the unlock now, when it's needed
+    }
 }
 
 void Manager::leave()

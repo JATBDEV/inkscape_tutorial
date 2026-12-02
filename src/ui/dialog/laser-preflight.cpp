@@ -127,6 +127,9 @@ LaserPreflight::LaserPreflight()
     _machine_obs = Preferences::get()->createObserver(Tutorial::PREF_MACHINE, [this] { queue_run(0); });
 
     show_all_children();
+    // Shown only when there is something to say; the dock's show_all() must not reveal them empty.
+    _status.set_no_show_all(true);
+    _result.set_no_show_all(true);
     _status.hide();
     _result.hide();
     run_checks();

@@ -62,7 +62,7 @@ private:
 
     struct Step
     {
-        enum class Kind { Set, Tool, Select } kind = Kind::Set;
+        enum class Kind { Set, Tool, Select, Dialog } kind = Kind::Set;
         std::string id;           // set, select
         std::string property;     // set
         std::string value;        // set

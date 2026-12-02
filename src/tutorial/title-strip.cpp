@@ -5,6 +5,10 @@
 
 #include "tutorial/title-strip.h"
 
+#include <gtkmm/entry.h>
+
+#include <gtkmm/dialog.h>
+
 #include <sstream>
 
 #include "tutorial/tmr-ui.h"
@@ -51,6 +55,9 @@ TitleStrip::TitleStrip()
     // Right-hand side, packed from the end: avatar, toggle, pathway chip.
     UiKit::add_class(_avatar, "tmr-avatar");
     _avatar.set_valign(Gtk::ALIGN_CENTER);
+    _avatar.set_relief(Gtk::RELIEF_NONE);
+    _avatar.set_focus_on_click(false);
+    _avatar.signal_clicked().connect([this] { ask_name(); });
     UI::pack_end(*this, _avatar, false, false);
 
     _toggle_label.set_text("Tutorial mode");
@@ -111,12 +118,39 @@ void TitleStrip::refresh()
 
     auto learner = prefs->getString(PREF_LEARNER).raw();
     auto letters = initials(learner);
-    _avatar.set_text(letters.empty() ? "?" : letters);
-    _avatar.set_tooltip_text(learner.empty() ? "Learner name appears here once TMR sign-in is set up." : learner);
+    // No name yet: say so plainly (a lone "?" looked like a help button).
+    _avatar.set_label(letters.empty() ? "Add your name" : letters);
+    UiKit::set_class(_avatar, "tmr-avatar-empty", letters.empty());
+    _avatar.set_tooltip_text(learner.empty() ? "Click to add your name" : learner + " (click to change)");
 
     // Always shown: it holds the Tutorial mode switch, so hiding it when the mode is
     // off left no obvious way to turn it back on.
     set_visible(true);
+}
+
+void TitleStrip::ask_name()
+{
+    auto top = dynamic_cast<Gtk::Window *>(get_toplevel());
+    Gtk::Dialog dialog("Your name", true);
+    if (top) dialog.set_transient_for(*top);
+    dialog.add_button("Cancel", Gtk::RESPONSE_CANCEL);
+    dialog.add_button("Save", Gtk::RESPONSE_OK);
+    dialog.set_default_response(Gtk::RESPONSE_OK);
+    Gtk::Label prompt("Your name is shown in the top bar and on the laser sign-off.");
+    prompt.set_line_wrap(true);
+    prompt.set_xalign(0.0);
+    Gtk::Entry entry;
+    entry.set_text(Preferences::get()->getString(PREF_LEARNER));
+    entry.set_activates_default(true);
+    auto area = dialog.get_content_area();
+    area->set_spacing(8);
+    area->set_border_width(12);
+    UI::pack_start(*area, prompt, false, false);
+    UI::pack_start(*area, entry, false, false);
+    dialog.show_all_children();
+    if (dialog.run() == Gtk::RESPONSE_OK) {
+        Preferences::get()->setString(PREF_LEARNER, entry.get_text()); // the observer refreshes us
+    }
 }
 
 } // namespace Inkscape::Tutorial

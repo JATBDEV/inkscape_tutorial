@@ -191,7 +191,7 @@ TutorialPanel::TutorialPanel()
     UI::pack_start(_meta_row, _step_count, false, false);
     UI::pack_end(_meta_row, _time_left, false, false);
     for (auto w : std::vector<Gtk::Widget *>{&_eyebrow_row, &_title, &_progress, &_meta_row}) {
-        UI::pack_start(_header, *w, false, false);
+        UI::pack_start(_header, *w, false, true); // fill the width so pack_end lands on the right
     }
     UI::pack_start(*this, _header, false, false);
 
@@ -224,10 +224,14 @@ TutorialPanel::TutorialPanel()
     cls(_hint_btn, "tmr-soft");
     _demo_btn.signal_clicked().connect(sigc::mem_fun(*this, &TutorialPanel::on_demo));
     _hint_btn.signal_clicked().connect(sigc::mem_fun(*this, &TutorialPanel::on_hint));
+    _continue_btn.set_label("Continue \u2192");
+    cls(_continue_btn, "tmr-outline");
+    _continue_btn.signal_clicked().connect([] { Manager::get().advance(); });
     _actions.set_spacing(8);
     _actions.set_homogeneous(true);
     UI::pack_start(_actions, _demo_btn, true, true);
     UI::pack_start(_actions, _hint_btn, true, true);
+    UI::pack_start(_actions, _continue_btn, true, true);
 
     cls(_hint_card, "tmr-hintcard");
     _hint_card.set_spacing(6);
@@ -314,12 +318,21 @@ TutorialPanel::TutorialPanel()
     _tick = Glib::signal_timeout().connect(sigc::mem_fun(*this, &TutorialPanel::on_tick), 400);
 
     show_all_children();
+    // The dock calls show_all() when the panel is (re)attached. Without this, parts hidden for
+    // the current state (empty hint box, number badge, Show me without a demo...) reappear empty.
+    for (auto w : std::vector<Gtk::Widget *>{&_intro, &_step_row, &_step_body, &_actions, &_demo_btn,
+                                             &_hint_btn, &_continue_btn, &_hint_card, &_more_hint_btn,
+                                             &_recap_card, &_unlocked, &_map_btn, &_back_btn, &_next_btn}) {
+        w->set_no_show_all(true);
+    }
+    _continue_btn.hide();
     rebuild();
 }
 
 TutorialPanel::~TutorialPanel()
 {
     _tick.disconnect();
+    _auto_next.disconnect();
     _changed.disconnect();
 }
 
@@ -500,6 +513,7 @@ void TutorialPanel::show_lesson()
         _step_row.hide();
         _actions.hide();
         _hint_card.hide();
+        _continue_btn.hide();
         _recap_text.set_markup(lesson->recap);
         std::string unlocked;
         for (auto const &u : lesson->unlocks) unlocked += (unlocked.empty() ? "" : ", ") + m.friendly_label(u);
@@ -524,7 +538,9 @@ void TutorialPanel::show_lesson()
         _demo_btn.set_visible(!s.demos.empty());
         _demo_btn.set_sensitive(!m.demo_running());
         update_hint_card();
-        _next_btn.show();
+        _actions.set_visible(!s.demos.empty() || !s.hints.empty());
+        _continue_btn.hide();
+        _next_btn.hide(); // the big button is only for moving between lessons
         on_tick();
     }
     fill_step_list();
@@ -544,36 +560,51 @@ bool TutorialPanel::on_tick()
     _demo_btn.set_sensitive(!m.demo_running());
     if (m.demo_running()) {
         set_status(false, "Watch the canvas. It goes back in a moment, then it's your turn.");
-        _next_btn.set_sensitive(false);
+        _continue_btn.set_sensitive(false);
         return true;
     }
+    _continue_btn.set_sensitive(true);
     if (_step_ok) {
-        return true; // sticky until the learner presses Next
+        return true; // moving on in a moment
     }
     switch (m.tick(work_desktop())) {
-        case Result::Pass:
+        case Result::Pass: {
             _step_ok = true;
             m.notify_step_passed(); // canvas toast
-            set_status(true, "Step " + std::to_string(step + 1) + " done. Nice one!");
-            _next_btn.set_label(next_name + " →");
-            _next_btn.set_sensitive(true);
+            set_status(true, last ? "Step " + std::to_string(step + 1) + " done. That's the lesson!"
+                                  : "Step " + std::to_string(step + 1) + " done. " + next_name + "\u2026");
+            _continue_btn.hide();
             _step_num.get_style_context()->add_class("tmr-num-done");
             fill_step_list();
+            // Steps move on by themselves; the big button is only for lessons.
+            auto lesson_id = lesson->id;
+            _auto_next.disconnect();
+            _auto_next = Glib::signal_timeout().connect(
+                [lesson_id, step] {
+                    auto &mm = Manager::get();
+                    if (mm.current() && mm.current()->id == lesson_id && mm.current_step() == step) {
+                        mm.advance();
+                    }
+                    return false;
+                },
+                1200);
             break;
+        }
         case Result::Manual:
-            set_status(false, "Read this, then press Next when you're ready.");
-            _next_btn.set_label(next_name + " →");
-            _next_btn.set_sensitive(true);
+            set_status(false, "Read this, then press Continue when you're ready.");
+            _continue_btn.set_label("Continue \u2192");
+            _continue_btn.show();
+            _actions.show();
             break;
         case Result::Unsupported:
             set_status(false, "This step can't be checked automatically yet. Press the button once you've done it.");
-            _next_btn.set_label("I've done this →");
-            _next_btn.set_sensitive(true);
+            _continue_btn.set_label("I've done this \u2192");
+            _continue_btn.show();
+            _actions.show();
             break;
         default:
-            set_status(false, "Waiting for you…");
-            _next_btn.set_label(next_name + " →");
-            _next_btn.set_sensitive(false);
+            set_status(false, "Waiting for you\u2026");
+            _continue_btn.hide();
             _step_num.get_style_context()->remove_class("tmr-num-done");
             break;
     }

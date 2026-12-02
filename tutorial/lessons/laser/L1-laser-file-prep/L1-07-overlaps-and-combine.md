@@ -14,6 +14,7 @@ Select both circles.
 
 - Hint: Click one, hold Shift, click the other.
 - Hint: Or drag a box around both.
+- Demo: tool select; select c1
 
 ```check
 selected: {count: 2, type: ellipse}
@@ -46,6 +47,7 @@ Sometimes two copies sit exactly on top of each other. Use Edit, Select All and 
 
 - Hint: Drag one aside to see if there is another underneath.
 - Hint: The status bar tells you how many objects are selected.
+- Demo: tool select; select dup2
 
 ```check
 all_objects: {unique_geometry: true}

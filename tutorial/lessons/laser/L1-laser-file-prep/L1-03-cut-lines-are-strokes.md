@@ -14,6 +14,7 @@ Click the square so it is selected.
 
 - Hint: Use the arrow tool.
 - Hint: Click on the edge of the square.
+- Demo: tool select; select sq
 
 ```check
 selected: {id: sq}
@@ -24,6 +25,7 @@ Open Fill and Stroke. On the Fill tab click the X to remove the fill.
 
 - Hint: Shift+Ctrl+F opens the dialog.
 - Hint: The X means no paint.
+- Demo: select sq; dialog fill-and-stroke; set sq fill none
 
 ```check
 object: {id: sq, fill: none}
@@ -44,6 +46,7 @@ On the Stroke style tab set the width to {{cut.max_width_mm}} mm or less.
 
 - Hint: Check the unit says mm.
 - Hint: Type the number, then press Tab.
+- Demo: select sq; set sq stroke-width {{cut.max_width_mm}}
 
 ```check
 object: {id: sq, stroke_width_mm: {max: "{{cut.max_width_mm}}"}}

@@ -101,7 +101,8 @@ CanvasLayer::CanvasLayer(SPDesktopWidget *dtw)
     set_name("TmrCanvasLayer");
     registry().push_back(this);
 
-    // Base child: ring and ghost cursor. No window of its own, so it never takes input.
+    // Base child: ring and ghost cursor. A Gtk::Box has no GdkWindow, so unlike a
+    // DrawingArea it never takes the clicks and scrolls meant for the canvas.
     _draw.signal_draw().connect(sigc::mem_fun(*this, &CanvasLayer::draw_demo));
     add(_draw);
 
@@ -271,8 +272,9 @@ CanvasLayer::CanvasLayer(SPDesktopWidget *dtw)
 
     auto &m = Manager::get();
     _connections.push_back(m.signal_step_passed().connect(sigc::mem_fun(*this, &CanvasLayer::on_step_passed)));
+    // The unlock is announced when the lesson that needs it starts, not after it is finished.
     _connections.push_back(
-        m.signal_lesson_completed().connect(sigc::mem_fun(*this, &CanvasLayer::on_lesson_completed)));
+        m.signal_lesson_started().connect(sigc::mem_fun(*this, &CanvasLayer::on_lesson_completed)));
 }
 
 CanvasLayer::~CanvasLayer()
@@ -448,14 +450,17 @@ void CanvasLayer::show_unlock(std::vector<std::string> const &unlocks)
     auto w = where.find(pick);
     std::string body;
     if (_callout_kind == "tool") {
-        _callout_eyebrow.set_text("NEW TOOL UNLOCKED");
-        body = button ? "It's waiting for you in the tool bar, marked NEW." : "It's now in the tool bar.";
+        _callout_eyebrow.set_text("THIS LESSON UNLOCKS");
+        body = button ? "You'll use it in this lesson. It's in the tool bar, marked NEW."
+                      : "You'll use it in this lesson. It's in the tool bar.";
     } else if (_callout_kind == "dialog") {
-        _callout_eyebrow.set_text("NEW DIALOG UNLOCKED");
-        body = w != where.end() ? "Find it in " + w->second + "." : "Open it any time from the menus.";
+        _callout_eyebrow.set_text("THIS LESSON UNLOCKS");
+        body = w != where.end() ? "You'll use it in this lesson. Find it in " + w->second + "."
+                                : "You'll use it in this lesson. Open it from the menus.";
     } else {
-        _callout_eyebrow.set_text("NEW COMMAND UNLOCKED");
-        body = w != where.end() ? "Find it in " + w->second + "." : "You'll find it in the menus.";
+        _callout_eyebrow.set_text("THIS LESSON UNLOCKS");
+        body = w != where.end() ? "You'll use it in this lesson. Find it in " + w->second + "."
+                                : "You'll use it in this lesson. It's in the menus.";
     }
     std::string others;
     for (auto const &u : unlocks) {
