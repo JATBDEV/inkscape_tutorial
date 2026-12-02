@@ -14,3 +14,17 @@ Fixed 2026-12-02 (James said go at 09:50). Not yet re-tested on screen.
 | 8 | Finishing L1-01 pops up "New dialog unlocked: Document Properties, Try it now", for the dialog the learner has just been using | L1-01 complete | By design a lesson lends you its tools while you're on it and keeps them unlocked when you finish, so the "unlocked" moment fires at the end, after you've already used it. Fix idea: celebrate the unlock when the lesson *starts* ("This lesson unlocks Document Properties"), and at the end only say it's yours to keep (in the recap, no popup). Same for every lesson (L1-02 Rectangle/Ellipse, etc.). |
 | 9 | Unlock popup can't be dismissed: "Later" does nothing, and "Try it now" does nothing either (James, 09:46) | after L1-01 | Very likely the same cause as #4: the full-size drawing layer sits above the popup's buttons and takes the clicks. |
 | 10 | With the unlock popup showing, the whole app locks: can't select anything, and Back/Next in the Tutorial panel don't respond | after L1-01 | The panel isn't under the canvas overlay, so #4's cause alone doesn't explain this. Either something grabs all input app-wide (the demo runner's "pause learner input" mode stuck on, or a GTK grab from the popup), or the app has frozen (a busy loop in the 0.4 s lesson-check timer). Next time: does the menu bar still respond, and does Windows say "Not responding"? |
+| 11 | Next lesson opens in a new Inkscape window | lessons with a starter file (L1-03, 04, 06, 07, 08, 09) | Deliberate for now: the starter drawing replaces the open one only if it has no unsaved changes, otherwise it opens a new window so nothing is lost. After L1-01/02 the practice page is always unsaved, so it always opens a new window. Proposed: replace practice drawings in the same window, and only ask if the learner saved the drawing to their own file. Waiting for James. |
+
+## Round 2 (2026-12-02, 10:06 onwards)
+
+| # | Issue | Fix |
+|---|---|---|
+| 12 | "This lesson unlocks" pop-up stays up; its buttons can't be clicked | Moved out of the click-through canvas layer into its own small overlay; hides itself after 10 s |
+| 13 | Fill and Stroke changes not picked up (L1-03/L1-04 width steps) | Width check failed at exactly 0.1 mm (float rounding); checks now allow 0.0001 slack |
+| 14 | Step card and step list contradict each other | Overview at the top; steps as one list with the current step opened up in place; every step's first line is now its outcome |
+| 15 | Instructions too vague ("nowhere near enough info") | Every L1 step rewritten as outcome + numbered clicks, exact colour codes, which object to click |
+| 16 | Palette blue didn't match the Score colour | New "TMR Laser" colour strip with only Cut / Score / Engrave; lessons teach click = fill, Shift+click = outline |
+| 17 | Layers and Objects won't open in L1-04 | It only unlocked in L1-09; L1-04 now unlocks it too |
+| 18 | "Step 1 of 3About" and the top bar bunched up | UI::pack_end only right-aligns into spare space; fixed in 6 places |
+| 19 | Fill and Stroke covers the Tutorial tab | Dialogs now open in their own notebook below the Tutorial panel |

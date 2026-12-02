@@ -32,6 +32,7 @@ def load_yaml(path):
 
 def resolve(expr, cfg):
     """Look up 'cut.stroke' or 'bed_mm[0]' in the machine config."""
+    expr = expr.split("|")[0].strip()  # filters such as |rgba
     m = re.fullmatch(r"([\w.]+)(?:\[(\d+)\])?", expr)
     if not m:
         return False
@@ -173,6 +174,8 @@ def main(root):
             lint_lesson(lp, lid, mod, lessons, cfg, known_tools, allowed)
 
 
+    lint_flow(root, tools_reg)
+
 def lint_lesson(path, lid, mod, lessons, cfg, known_tools, allowed):
     name = path.name
     res = parse_lesson(path)
@@ -228,6 +231,152 @@ def lint_lesson(path, lid, mod, lessons, cfg, known_tools, allowed):
         check_templates(w, s["say"] + "\n".join(h[1] for h in s["hints"]), cfg)
         if s["check"] is not None:
             check_templates(w, yaml.safe_dump(s["check"]), cfg)
+
+
+# ---------------------------------------------------------------- learner-facing checks
+# These catch the problems a learner hits, not just broken files:
+#  - a step that needs a tool, dialog or command which is still locked at that point
+#  - a step whose text doesn't give the exact value or colour its check looks for
+#  - a step with no clear outcome line followed by how-to lines
+
+# Words in step text -> the locked thing they need (registry/tools.yaml names).
+NEEDS = [
+    ("Document Properties", "document-properties"),
+    ("Fill and Stroke", "fill-and-stroke"),
+    ("Layers and Objects", "layers"),
+    ("Layers panel", "layers"),
+    ("Transform dialog", "transform-dialog"),
+    ("rectangle tool", "rect"),
+    ("ellipse tool", "ellipse"),
+    ("star tool", "star"),
+    ("node tool", "node"),
+    ("text tool", "text"),
+    ("Object to Path", "object-to-path"),
+    ("Union", "union"),
+    ("Difference", "difference"),
+    ("Combine", "combine"),
+    ("Inset", "inset"),
+    ("Outset", "outset"),
+    ("Dynamic Offset", "dynamic-offset"),
+    ("Select All in All Layers", "select-all-in-all-layers"),
+    ("Join Selected Nodes", "join-nodes"),
+]
+VALUE_KEYS = {"width_mm", "height_mm", "stroke_width_mm", "font_weight"}
+COLOUR_KEYS = {"fill", "stroke"}
+
+
+def fill_templates(text, cfg):
+    def rep(m):
+        expr, _, flt = m.group(1).partition("|")
+        mm = re.fullmatch(r"([\w.]+)(?:\[(\d+)\])?", expr.strip())
+        cur = cfg
+        try:
+            for part in mm.group(1).split("."):
+                cur = cur[part]
+            if mm.group(2) is not None:
+                cur = cur[int(mm.group(2))]
+        except (KeyError, IndexError, TypeError, AttributeError):
+            return m.group(0)
+        if flt.strip() == "rgba":
+            return str(cur).lstrip("#").lower() + "ff"
+        if isinstance(cur, float) and cur.is_integer():
+            cur = int(cur)
+        return str(cur)
+    return TEMPLATE.sub(rep, text)
+
+
+def check_values(node, out):
+    """Collect (kind, value) pairs a learner must hit exactly: numbers and colours."""
+    if isinstance(node, list):
+        for x in node:
+            check_values(x, out)
+        return
+    if not isinstance(node, dict):
+        return
+    for k, v in node.items():
+        if k in ("all", "any", "not"):
+            check_values(v, out)
+        elif isinstance(v, dict):
+            for kk, vv in v.items():
+                if kk in VALUE_KEYS and isinstance(vv, dict):
+                    for bound in ("equals", "max", "min"):
+                        if bound in vv:
+                            out.append(("number", str(vv[bound])))
+                elif kk in COLOUR_KEYS and isinstance(vv, str) and vv.startswith(("#", "{{")):
+                    out.append(("colour", vv))
+                elif kk == "names_in_order" and isinstance(vv, list):
+                    out.extend(("name", str(n)) for n in vv)
+
+
+def number_in(text, num):
+    try:
+        x = float(num)
+    except ValueError:
+        return True
+    forms = {num, str(x), f"{x:g}"}
+    if x.is_integer():
+        forms.add(str(int(x)))
+    return any(re.search(r"(?<![\d.])" + re.escape(f) + r"(?![\d])", text) for f in forms)
+
+
+def lint_flow(root, tools_reg):
+    always = set(tools_reg.get("always_unlocked", []))
+    for mod_file in sorted(root.glob("*/*/module.yaml")):
+        mod = load_yaml(mod_file)
+        cfg = {}
+        if mod.get("machine"):
+            mp = root / "lasers" / f"{mod['machine']}.yaml"
+            if mp.exists():
+                cfg = load_yaml(mp)
+        have = set(always)
+        for lid in mod.get("lessons", []):
+            lp = mod_file.parent / f"{lid}.md"
+            if not lp.exists():
+                continue
+            res = parse_lesson(lp)
+            if not res:
+                continue
+            unl = res["meta"].get("unlocks", {}) or {}
+            have |= set(unl.get("tools", []) or []) | set(unl.get("commands", []) or [])
+            for st in res["steps"]:
+                where = f"{lp.name} step '{st['id']}'"
+                text = fill_templates(st["say"] + "\n" + "\n".join(h[1] for h in st["hints"]), cfg)
+                # 1. things the step needs must be unlocked by now
+                needs = set()
+                for phrase, name in NEEDS:
+                    if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.I):
+                        needs.add(name)
+                chk = st["check"] or {}
+                for key in ("dialog_open", "tool_active"):
+                    if isinstance(chk, dict) and isinstance(chk.get(key), str):
+                        needs.add(chk[key])
+                for kind, demo in st["hints"]:
+                    if kind == "Demo":
+                        for part in demo.split(";"):
+                            w = part.split()
+                            if len(w) == 2 and w[0] in ("tool", "dialog"):
+                                needs.add(w[1])
+                for name in sorted(needs - have):
+                    err(where, f"needs '{name}', which is still locked here. Unlock it in this lesson or an earlier one.")
+                # 2. exact values and colours must be in the text
+                if st["check"] is not None:
+                    vals = []
+                    check_values(st["check"], vals)
+                    for kind, raw in vals:
+                        v = fill_templates(raw, cfg)
+                        if kind == "number" and not number_in(text, v):
+                            err(where, f"check needs {v} but the step text never says {v}")
+                        elif kind == "colour":
+                            hexv = v.lstrip("#").lower()
+                            if hexv not in text.lower() and not re.search(r"\b(swatch|colour strip)\b", text, re.I):
+                                err(where, f"check needs colour {v} but the text neither gives the code nor points at the colour strip")
+                        elif kind == "name" and v not in text:
+                            err(where, f"check needs the name '{v}' but the step text never says it")
+                # 3. outcome line, then how
+                auto = isinstance(st["check"], dict) and "auto" in st["check"]
+                lines = [l for l in st["say"].splitlines() if l.strip()]
+                if not auto and len(lines) < 2:
+                    err(where, "needs an outcome line and then how to do it (at least two lines)")
 
 
 if __name__ == "__main__":

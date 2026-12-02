@@ -77,6 +77,10 @@ Glib::RefPtr<Pango::Layout> bold_layout(Gtk::Widget &w, Glib::ustring const &tex
 void CanvasLayer::attach(Gtk::Overlay &canvas_overlay, SPDesktopWidget *dtw)
 {
     auto layer = Gtk::make_managed<CanvasLayer>(dtw);
+    // The unlock callout has buttons, so it sits directly on the canvas overlay with a small input
+    // window of its own. Inside the pass-through layer its clicks never arrived. Added before the
+    // layer so the overlay destroys it first (it is a member of the layer).
+    canvas_overlay.add_overlay(layer->_callout);
     canvas_overlay.add_overlay(*layer);
     canvas_overlay.set_overlay_pass_through(*layer, true); // the canvas keeps every click
 }
@@ -219,8 +223,7 @@ CanvasLayer::CanvasLayer(SPDesktopWidget *dtw)
     });
     _later_btn.signal_clicked().connect([this] { hide_unlock(); });
     _callout.show_all_children();
-    _callout.set_no_show_all(true);
-    add_overlay(_callout);
+    _callout.set_no_show_all(true); // added to the canvas overlay in attach()
 
     // ---- Demo pill (bottom centre)
     add_class(_pill, "tmr-pill");
@@ -283,6 +286,7 @@ CanvasLayer::~CanvasLayer()
     r.erase(std::remove(r.begin(), r.end(), this), r.end());
     for (auto &c : _connections) c.disconnect();
     _toast_timer.disconnect();
+    _callout_timer.disconnect();
     DemoRunner::get().layer_gone(this);
 }
 
@@ -485,10 +489,18 @@ void CanvasLayer::show_unlock(std::vector<std::string> const &unlocks)
         _callout.set_margin_top(16);
     }
     _callout.show();
+    _callout_timer.disconnect();
+    _callout_timer = Glib::signal_timeout().connect(
+        [this] {
+            hide_unlock();
+            return false;
+        },
+        10000);
 }
 
 void CanvasLayer::hide_unlock()
 {
+    _callout_timer.disconnect();
     _callout.hide();
 }
 

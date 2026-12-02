@@ -39,8 +39,11 @@ def lookup(expr, cfg):
 
 def fill(text, cfg):
     def rep(m):
+        expr, _, flt = m.group(1).partition("|")
         try:
-            v = lookup(m.group(1), cfg)
+            v = lookup(expr.strip(), cfg)
+            if flt.strip() == "rgba":  # "#0000ff" -> "0000ffff" for Inkscape's RGBA box
+                return str(v).lstrip("#").lower() + "ff"
         except (KeyError, IndexError, TypeError):
             sys.exit(f"template {{{{{m.group(1)}}}}} not found in machine config")
         return fmt(v)
@@ -55,12 +58,15 @@ def fmt(v):
     return str(v)
 
 
-def markup(text):
-    """Markdown-ish text -> Pango markup (bold, italic, paragraphs)."""
+def markup(text, keep_lines=False):
+    """Markdown-ish text -> Pango markup (bold, italic, paragraphs).
+    keep_lines: keep every line break (step instructions: outcome line, then numbered how-to)."""
     out = html.escape(text.strip(), quote=False)
     out = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
     out = re.sub(r"\*(.+?)\*", r"<i>\1</i>", out)
     out = re.sub(r"`(.+?)`", r"<tt>\1</tt>", out)
+    if keep_lines:
+        return re.sub(r"\n\s*\n", "\n", out)
     # Single newlines inside a paragraph become spaces; blank lines stay.
     paras = [" ".join(p.split("\n")) for p in re.split(r"\n\s*\n", out)]
     return "\n\n".join(paras)
@@ -130,7 +136,7 @@ def parse_lesson(path):
         check = yaml.safe_load(cm.group(1)) if cm else {"auto": True}
         if cm:
             rest = rest.replace(cm.group(0), "")
-        items = re.findall(r"^- (Hint|Demo): (.+)$", rest, re.M)
+        items = re.findall(r"^- (Hint|Demo|Solve): (.+)$", rest, re.M)
         say = "\n".join(l for l in rest.splitlines() if l.strip() and not l.startswith("- "))
         steps.append({"id": sid, "say": say, "items": items, "check": check})
     return meta, intro, steps, recap
@@ -216,7 +222,7 @@ def main(src, out):
             lines.append("      " + el("intro", markup(fill(intro, cfg))))
             for s in steps:
                 lines.append("      " + el("step", id=s["id"])[:-2] + ">")
-                lines.append("        " + el("say", markup(fill(s["say"], cfg))))
+                lines.append("        " + el("say", markup(fill(s["say"], cfg), keep_lines=True)))
                 for kind, txt in s["items"]:
                     lines.append("        " + el(kind.lower(), fill(txt, cfg)))
                 lines += check_xml(s["check"], cfg, 8)

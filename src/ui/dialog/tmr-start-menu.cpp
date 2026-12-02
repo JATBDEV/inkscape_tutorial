@@ -22,6 +22,7 @@
 
 #include "actions/actions-extra-data.h"
 #include "inkscape-application.h"
+#include "tutorial/self-test.h"
 #include "inkscape-window.h"
 #include "inkscape.h"
 #include "preferences.h"
@@ -164,7 +165,16 @@ void TmrStartMenu::apply_look(std::string const &look_id)
 
 void TmrStartMenu::show_on_launch()
 {
+    if (Tutorial::SelfTest::active()) return; // the automatic playthrough runs unattended
     auto prefs = Preferences::get();
+    // The colour strip at the bottom of the window shows only the laser colours (big swatches,
+    // one row). Set once, so a learner who picks another palette keeps it.
+    if (!prefs->getBool("/tutorial/palette_set", false)) {
+        prefs->setString("/embedded/swatches/palette", "TMR Laser");
+        prefs->setInt("/embedded/swatches/tile_size", 28);
+        prefs->setInt("/embedded/swatches/rows", 1);
+        prefs->setBool("/tutorial/palette_set", true);
+    }
     if (prefs->getBool("/tutorial/look_remembered", false)) {
         return; // the theme prefs are already applied by ThemeContext at startup
     }
@@ -224,7 +234,7 @@ TmrStartMenu::TmrStartMenu()
     _top_bar.set_spacing(10);
     UI::pack_start(_top_bar, _badge, false, false);
     UI::pack_start(_top_bar, _app_name, false, false);
-    UI::pack_end(_top_bar, _credit, false, false);
+    UI::pack_end(_top_bar, _credit, true, false); // expand: right-align
 
     // ---- Heading
     _eyebrow.set_text("WELCOME");
@@ -286,7 +296,7 @@ TmrStartMenu::TmrStartMenu()
         cls(*tag, "tmr-look-tag");
         UI::pack_start(*title_row, *radio, false, false);
         UI::pack_start(*title_row, *name, false, false);
-        UI::pack_end(*title_row, *tag, false, false);
+        UI::pack_end(*title_row, *tag, true, false); // expand: right-align
         UI::pack_start(*body, *title_row, false, false);
 
         auto desc = Gtk::make_managed<Gtk::Label>(look.desc);
@@ -323,7 +333,7 @@ TmrStartMenu::TmrStartMenu()
     UI::pack_start(_bottom, _remember, false, false);
     UI::pack_start(_bottom, _later, false, false);
     UI::pack_end(_bottom, _continue, false, false);
-    UI::pack_end(_bottom, _keys, false, false);
+    UI::pack_end(_bottom, _keys, true, false); // expand: right-align the end group
 
     cls(_root, "tmr-start-root");
     for (auto w : std::vector<Gtk::Widget *>{&_top_bar, &_eyebrow, &_title, &_subtitle, &_options, &_bottom}) {

@@ -77,7 +77,8 @@ private:
     Gtk::Label _recap_text;
     Gtk::Label _unlocked;
     Gtk::Label _steps_heading;
-    Gtk::Box _steps{Gtk::ORIENTATION_VERTICAL};
+    Gtk::Box _steps{Gtk::ORIENTATION_VERTICAL};       // steps before the current one
+    Gtk::Box _steps_after{Gtk::ORIENTATION_VERTICAL}; // steps after it
 
     // Footer
     Gtk::Box _footer{Gtk::ORIENTATION_VERTICAL};

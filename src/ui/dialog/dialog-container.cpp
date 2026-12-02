@@ -253,7 +253,7 @@ void DialogContainer::new_dialog(const Glib::ustring& dialog_type )
     if (dockable == PREFS_DIALOGS_BEHAVIOR_FLOATING || floating) {
         new_floating_dialog(dialog_type);
     } else {
-        new_dialog(dialog_type, nullptr);
+        new_dialog(dialog_type, tutorial_neighbour_notebook(dialog_type)); // TMR: nullptr = upstream default
     }
 
     if (DialogBase* dialog = find_existing_dialog(dialog_type)) {
@@ -261,6 +261,30 @@ void DialogContainer::new_dialog(const Glib::ustring& dialog_type )
     }
 }
 
+
+/**
+ * TMR tutorial mode: keep the Tutorial panel in view. A dialog opened while the Tutorial panel is
+ * docked goes into its own notebook below it, instead of becoming a tab that covers the lesson.
+ * Returns nullptr (upstream behaviour) when there is no docked Tutorial panel.
+ */
+DialogNotebook *DialogContainer::tutorial_neighbour_notebook(const Glib::ustring &dialog_type)
+{
+    if (dialog_type == "Tutorial") return nullptr;
+    auto tutorial = find_existing_dialog("Tutorial");
+    if (!tutorial) return nullptr;
+    DialogNotebook *tutorial_nb = nullptr;
+    for (auto w = tutorial->get_parent(); w && !tutorial_nb; w = w->get_parent()) {
+        tutorial_nb = dynamic_cast<DialogNotebook *>(w);
+    }
+    auto column = tutorial_nb ? dynamic_cast<DialogMultipaned *>(tutorial_nb->get_parent()) : nullptr;
+    if (!column) return nullptr;
+    if (auto last = dynamic_cast<DialogNotebook *>(column->get_last_widget()); last && last != tutorial_nb) {
+        return last;
+    }
+    auto below = Gtk::make_managed<DialogNotebook>(this);
+    column->append(*below);
+    return below;
+}
 
 DialogBase* DialogContainer::find_existing_dialog(const Glib::ustring& dialog_type) {
     DialogBase *existing_dialog = get_dialog(dialog_type);

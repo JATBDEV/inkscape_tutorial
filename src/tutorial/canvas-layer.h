@@ -105,6 +105,7 @@ private:
     gint64 _toast_start = 0;
     bool _confetti_on = true;
     sigc::connection _toast_timer;
+    sigc::connection _callout_timer; // the unlock callout hides itself after a while
 
     // Unlock callout
     Gtk::Box _callout{Gtk::ORIENTATION_HORIZONTAL};

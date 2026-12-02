@@ -49,6 +49,7 @@ struct Step
     std::string say; // Pango markup
     std::vector<std::string> hints;
     std::vector<std::string> demos;
+    std::vector<std::string> solves; // correct answer, for the automatic playthrough
     Check check;
 };
 

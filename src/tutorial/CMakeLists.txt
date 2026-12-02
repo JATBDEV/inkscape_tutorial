@@ -5,12 +5,14 @@ set(tutorial_SRC
   curriculum.cpp
   preflight.cpp
   tutorial-manager.cpp
+  self-test.cpp
 
   # -------
   # Headers
   curriculum.h
   preflight.h
   tutorial-manager.h
+  self-test.h
 )
 
 # Tool bar lock states, canvas toast / unlock callout / demo runs, title strip

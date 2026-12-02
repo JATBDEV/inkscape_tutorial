@@ -9,33 +9,43 @@ unlocks: {tools: [document-properties]}
 The {{name}} works in real millimetres. If your page is in pixels or the wrong size, everything will be the wrong size when it is cut. We fix that first.
 
 ## Step: open-doc-props
-Open Document Properties from the File menu.
+Open Document Properties.
+1. Click the File menu at the top left.
+2. Click Document Properties near the bottom. A panel opens.
 
 - Hint: It is near the bottom of the File menu.
 - Hint: Press Shift+Ctrl+D.
 - Demo: dialog document-properties
+- Solve: dialog document-properties
 
 ```check
 dialog_open: document-properties
 ```
 
 ## Step: set-units
-Set the display units and page units to mm.
+Set the units to millimetres.
+1. In Document Properties, find the box marked Display units.
+2. Pick mm from the list.
 
 - Hint: Look for a box labelled Units.
 - Hint: Choose mm from the list.
 - Demo: dialog document-properties
+- Solve: doc-units mm
 
 ```check
 doc: {units: mm}
 ```
 
 ## Step: set-size
-Set the page to {{bed_mm[0]}} wide by {{bed_mm[1]}} high. This is the size of the laser bed.
+Make the page {{bed_mm[0]}} mm wide and {{bed_mm[1]}} mm high, the size of the laser bed.
+1. In Document Properties, check the unit next to Width says mm.
+2. Type {{bed_mm[0]}} in Width and press Tab.
+3. Type {{bed_mm[1]}} in Height and press Enter.
 
 - Hint: Type the numbers in the Width and Height boxes.
 - Hint: Width first, then height.
 - Demo: dialog document-properties
+- Solve: doc-size {{bed_mm[0]}} {{bed_mm[1]}} mm
 
 ```check
 doc: {width_mm: {equals: "{{bed_mm[0]}}", tol: 0.5}, height_mm: {equals: "{{bed_mm[1]}}", tol: 0.5}}

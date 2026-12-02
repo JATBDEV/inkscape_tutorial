@@ -127,15 +127,16 @@ double num(std::string const &s, double fallback = 0.0)
 }
 
 /// equals/tol/min/max test on one number. The value of a count arg is in a.value.
+    // Slack of 0.0001: style values are stored as float, so a typed 0.1 mm reads back as 0.1000000015.
 bool in_range(double v, Arg const &a)
 {
-    if (!a.equals.empty() && std::fabs(v - num(a.equals)) > num(a.tol, 0.01) + 1e-9) {
+    if (!a.equals.empty() && std::fabs(v - num(a.equals)) > num(a.tol, 0.01) + 1e-4) {
         return false;
     }
-    if (!a.min.empty() && v < num(a.min) - 1e-9) {
+    if (!a.min.empty() && v < num(a.min) - 1e-4) {
         return false;
     }
-    if (!a.max.empty() && v > num(a.max) + 1e-9) {
+    if (!a.max.empty() && v > num(a.max) + 1e-4) {
         return false;
     }
     return true;
@@ -356,6 +357,7 @@ void Manager::load_lessons()
                             if (is_element(s, "say")) step.say = element_text(s);
                             else if (is_element(s, "hint")) step.hints.push_back(element_text(s));
                             else if (is_element(s, "demo")) step.demos.push_back(element_text(s));
+                            else if (is_element(s, "solve")) step.solves.push_back(element_text(s));
                             else if (is_element(s, "check")) step.check = parse_check(s);
                         }
                         lesson.steps.push_back(std::move(step));

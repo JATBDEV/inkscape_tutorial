@@ -86,7 +86,7 @@ TitleStrip::TitleStrip()
     _chip.set_tooltip_text("Your learning pathway");
     UI::pack_start(_chip, _chip_icon, false, false);
     UI::pack_start(_chip, _chip_text, false, false);
-    UI::pack_end(*this, _chip, false, false);
+    UI::pack_end(*this, _chip, true, false); // expand so the right-hand group sits at the right edge
 
     auto prefs = Preferences::get();
     _look_observer = prefs->createObserver(PREF_LOOK, [this] { refresh(); });

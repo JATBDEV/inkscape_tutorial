@@ -171,8 +171,11 @@ std::string step_name(std::string const &say)
 {
     // Same rule as the panel: the first sentence is the title when it has no markup.
     std::string first = say;
+    auto nl = say.find('\n');
     auto dot = say.find(". ");
-    if (dot != std::string::npos && say.substr(0, dot).find('<') == std::string::npos) {
+    if (nl != std::string::npos && say.substr(0, nl).find('<') == std::string::npos) {
+        first = say.substr(0, nl); // the outcome line
+    } else if (dot != std::string::npos && say.substr(0, dot).find('<') == std::string::npos) {
         first = say.substr(0, dot + 1);
     }
     auto plain = strip_markup(first);

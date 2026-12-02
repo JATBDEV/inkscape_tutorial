@@ -18,6 +18,7 @@
 #include "desktop.h"
 #include "inkscape-application.h"
 #include "preferences.h"
+#include "tutorial/self-test.h"
 #include "tutorial/tutorial-manager.h"
 #include "ui/pack.h"
 
@@ -123,6 +124,11 @@ std::string strip_markup(std::string const &s)
 /// First sentence as the bold title, the rest as body (only when the first sentence has no markup).
 std::pair<std::string, std::string> split_say(std::string const &say)
 {
+    // Lessons put the outcome on the first line and the how-to on the lines below.
+    auto nl = say.find('\n');
+    if (nl != std::string::npos && say.substr(0, nl).find('<') == std::string::npos) {
+        return {say.substr(0, nl), say.substr(nl + 1)};
+    }
     auto dot = say.find(". ");
     if (dot != std::string::npos && say.substr(0, dot).find('<') == std::string::npos) {
         return {say.substr(0, dot + 1), say.substr(dot + 2)};
@@ -189,7 +195,7 @@ TutorialPanel::TutorialPanel()
     cls(_step_count, "tmr-meta");
     cls(_time_left, "tmr-meta");
     UI::pack_start(_meta_row, _step_count, false, false);
-    UI::pack_end(_meta_row, _time_left, false, false);
+    UI::pack_end(_meta_row, _time_left, true, false); // expand: UI::pack_end only right-aligns into spare space
     for (auto w : std::vector<Gtk::Widget *>{&_eyebrow_row, &_title, &_progress, &_meta_row}) {
         UI::pack_start(_header, *w, false, true); // fill the width so pack_end lands on the right
     }
@@ -256,13 +262,17 @@ TutorialPanel::TutorialPanel()
     UI::pack_start(_recap_card, _recap_text, false, false);
     UI::pack_start(_recap_card, _unlocked, false, false);
 
-    _steps_heading.set_text("IN THIS LESSON");
+    _steps_heading.set_text("STEPS");
     _steps_heading.set_xalign(0.0);
     cls(_steps_heading, "tmr-section");
     _steps.set_spacing(6);
 
-    for (auto w : std::vector<Gtk::Widget *>{&_intro, &_step_row, &_actions, &_hint_card, &_recap_card,
-                                             &_steps_heading, &_steps}) {
+    // Overview of the lesson at the top; then the steps as one list, with the current step
+    // opened up in place (its instructions, Show me / Hint and the hint card).
+    _steps_after.set_spacing(6);
+    _step_row.set_margin_start(2);
+    for (auto w : std::vector<Gtk::Widget *>{&_intro, &_recap_card, &_steps_heading, &_steps, &_step_row,
+                                             &_actions, &_hint_card, &_steps_after}) {
         UI::pack_start(_body, *w, false, false);
     }
     _lesson_scroll.add(_body);
@@ -325,6 +335,7 @@ TutorialPanel::TutorialPanel()
                                              &_recap_card, &_unlocked, &_map_btn, &_back_btn, &_next_btn}) {
         w->set_no_show_all(true);
     }
+    Tutorial::SelfTest::maybe_start(); // only when TMR_SELFTEST is set
     _continue_btn.hide();
     rebuild();
 }
@@ -435,15 +446,18 @@ void TutorialPanel::fill_step_list()
     auto &m = Manager::get();
     auto lesson = m.current();
     clear(_steps);
+    clear(_steps_after);
+    bool finished = m.current_finished();
     for (int i = 0; i < (int)lesson->steps.size(); ++i) {
-        bool done = i < m.current_step() || (i == m.current_step() && _step_ok);
-        bool now = i == m.current_step() && !done;
-        auto row = Gtk::make_managed<Gtk::Label>(std::string(done ? "✔  " : now ? "○  " : "○  ") +
+        if (i == m.current_step() && !finished) continue; // shown opened up by _step_row
+        bool done = i < m.current_step() || finished;
+        auto row = Gtk::make_managed<Gtk::Label>(std::string(done ? "\u2714  " : "\u25CB  ") +
                                                  step_name(lesson->steps[i].say));
-        wrap(*row, done ? "tmr-row-done" : now ? "tmr-row-current" : "tmr-row-future");
-        UI::pack_start(_steps, *row, false, false);
+        wrap(*row, done ? "tmr-row-done" : "tmr-row-future");
+        UI::pack_start(i < m.current_step() || finished ? _steps : _steps_after, *row, false, false);
     }
     _steps.show_all();
+    _steps_after.show_all();
 }
 
 void TutorialPanel::update_hint_card()
@@ -504,8 +518,15 @@ void TutorialPanel::show_lesson()
     int left = finished ? 0 : (int)std::ceil(lesson->minutes * double(total - step) / std::max(total, 1));
     _time_left.set_text(left > 0 ? "About " + std::to_string(left) + " min left" : "");
 
-    _intro.set_markup(lesson->intro);
-    _intro.set_visible(step == 0 && !finished && !lesson->intro.empty());
+    // Overview: what the lesson is about and what it unlocks. Always shown; the steps say what to do.
+    std::string overview = lesson->intro;
+    std::string unlock_names;
+    for (auto const &u : lesson->unlocks) unlock_names += (unlock_names.empty() ? "" : ", ") + m.friendly_label(u);
+    if (!unlock_names.empty() && !finished) {
+        overview += "\n\n<b>This lesson unlocks:</b> " + Glib::Markup::escape_text(unlock_names);
+    }
+    _intro.set_markup(overview);
+    _intro.set_visible(!overview.empty() && !finished);
     _back_btn.show();
     _back_btn.set_sensitive(step > 0);
 

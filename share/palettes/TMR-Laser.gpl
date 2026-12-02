@@ -1,0 +1,8 @@
+GIMP Palette
+Name: TMR Laser
+Columns: 3
+# TMR tutorial mode: the only colours a laser job needs (xTool P2 placeholders, see tutorial/lessons/lasers/xtool-p2.yaml).
+# Click a swatch to set the fill, Shift+click to set the stroke. The X at the left of the strip means "none".
+255   0   0	Cut: red #FF0000 (Shift+click: outline that cuts through)
+  0   0 255	Score: blue #0000FF (Shift+click: outline that marks the surface)
+  0   0   0	Engrave: black #000000 (click: fill that is burnt in)
