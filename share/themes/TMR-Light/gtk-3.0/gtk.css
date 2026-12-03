@@ -1,0 +1,413 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * TMR-Light: GTK 3 theme for the TMR (The Making Rooms) Inkscape Trainer.
+ *
+ * Built on GTK's own Adwaita, then recoloured with the design tokens
+ * from pen.dev/tmr-inkscape-trainer.pen (light mode). Every rule below
+ * this header uses the @tmr_* colours, so to retune the look you only
+ * need to change the @define-color block.
+ *
+ * Chosen from the first-launch "Choose how it looks" menu
+ * (src/ui/dialog/tmr-start-menu.cpp), which sets /theme/gtkTheme.
+ */
+
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+
+/* ------------------------------------------------------------------
+ * Design tokens (light)
+ * ------------------------------------------------------------------ */
+@define-color tmr_bg          #F2F2F0;  /* window background            */
+@define-color tmr_surface     #FFFFFF;  /* panels, entries, lists       */
+@define-color tmr_muted       #F0F0EE;  /* hover, tab strip, disabled   */
+@define-color tmr_button      #FFFFFF;  /* resting button face          */
+@define-color tmr_border      #E3E3E1;
+@define-color tmr_ink         #1A1A1A;  /* main text                    */
+@define-color tmr_text2       #5E5E5E;  /* secondary text               */
+@define-color tmr_text3       #8C8C8C;  /* hints, disabled text         */
+@define-color tmr_chrome      #1A1A1A;  /* menu bar / header bars       */
+@define-color tmr_on_chrome   #F2F2F2;
+@define-color tmr_on_chrome_dim #BDBDBD;
+@define-color tmr_yellow      #EBCA02;  /* TMR yellow: active tool, focus */
+@define-color tmr_on_yellow   #1A1A1A;
+@define-color tmr_yellowtint  #FBF3C2;  /* selected rows, menu hover    */
+@define-color tmr_primary_bg  #1A1A1A;  /* primary button: ink...       */
+@define-color tmr_primary_fg  #EBCA02;  /* ...with yellow text          */
+@define-color tmr_teal        #0E7C70;
+@define-color tmr_cobalt      #2350C4;
+@define-color tmr_amber       #B36A00;
+
+/* Colours GTK widgets and Inkscape's own style.css read by name.
+ * Inkscape's ThemeContext::isCurrentThemeDark() checks theme_fg_color,
+ * so it must stay dark text on light themes and light text on dark ones. */
+@define-color theme_bg_color @tmr_bg;
+@define-color theme_fg_color @tmr_ink;
+@define-color theme_base_color @tmr_surface;
+@define-color theme_text_color @tmr_ink;
+@define-color theme_selected_bg_color @tmr_yellow;
+@define-color theme_selected_fg_color @tmr_on_yellow;
+@define-color insensitive_fg_color @tmr_text3;
+@define-color borders @tmr_border;
+@define-color unfocused_borders @tmr_border;
+
+/* ------------------------------------------------------------------
+ * Window and panel surfaces
+ * ------------------------------------------------------------------ */
+.background {
+  background-color: @tmr_bg;
+  color: @tmr_ink;
+}
+
+.view,
+textview text,
+iconview {
+  background-color: @tmr_surface;
+  color: @tmr_ink;
+}
+
+separator {
+  background-color: @tmr_border;
+}
+
+/* Docked dialogs (the dock notebook): tabs sit on the muted tone, the
+ * active tab gets a yellow underline like the lesson panel's progress bar. */
+notebook > header {
+  background-color: @tmr_muted;
+  border-color: @tmr_border;
+}
+
+notebook > header tab {
+  color: @tmr_text2;
+}
+
+notebook > header tab:hover {
+  color: @tmr_ink;
+  box-shadow: inset 0 -2px @tmr_border;
+}
+
+notebook > header tab:checked {
+  color: @tmr_ink;
+  box-shadow: inset 0 -3px @tmr_yellow;
+}
+
+notebook > stack:not(:only-child) {
+  background-color: @tmr_surface;
+}
+
+/* ------------------------------------------------------------------
+ * Ink chrome: menu bar and header bars (dark in both looks, as in the
+ * design's title bar). Menu labels are the muted grey from the design,
+ * brightening on hover.
+ * ------------------------------------------------------------------ */
+menubar {
+  background-color: @tmr_chrome;
+  background-image: none;
+  color: @tmr_on_chrome_dim;
+  border: none;
+  box-shadow: none;
+  padding: 0 6px;
+}
+
+menubar > menuitem {
+  color: @tmr_on_chrome_dim;
+  padding: 4px 8px;
+  min-height: 20px;
+}
+
+menubar > menuitem:hover {
+  background-color: #333333;
+  color: @tmr_on_chrome;
+  box-shadow: none;
+}
+
+menubar > menuitem label:disabled {
+  color: #5A5A5A;
+}
+
+headerbar,
+.titlebar {
+  background-color: @tmr_chrome;
+  background-image: none;
+  color: @tmr_on_chrome;
+  border-color: #000000;
+  box-shadow: none;
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  background-color: @tmr_chrome;
+  color: @tmr_on_chrome_dim;
+}
+
+headerbar .title,
+.titlebar .title {
+  font-family: "Archivo", sans-serif;
+  font-weight: 700;
+  color: @tmr_on_chrome;
+}
+
+headerbar .subtitle {
+  color: @tmr_on_chrome_dim;
+}
+
+headerbar button,
+.titlebar button {
+  background-image: none;
+  background-color: transparent;
+  border-color: transparent;
+  color: @tmr_on_chrome;
+  box-shadow: none;
+}
+
+headerbar button:hover,
+.titlebar button:hover {
+  background-color: #333333;
+}
+
+/* Drop-down menus and popovers */
+menu,
+.menu,
+.context-menu {
+  background-color: @tmr_surface;
+  color: @tmr_ink;
+  border: 1px solid @tmr_border;
+}
+
+menu menuitem:hover,
+.menu menuitem:hover {
+  background-color: @tmr_yellowtint;
+  color: @tmr_ink;
+}
+
+menu menuitem:disabled,
+.menu menuitem:disabled {
+  color: @tmr_text3;
+}
+
+popover.background {
+  background-color: @tmr_surface;
+  border-color: @tmr_border;
+}
+
+popover modelbutton:hover {
+  background-color: @tmr_yellowtint;
+  color: @tmr_ink;
+}
+
+/* ------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------ */
+button {
+  background-image: none;
+  background-color: @tmr_button;
+  border-color: @tmr_border;
+  color: @tmr_ink;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+button:hover {
+  background-color: @tmr_muted;
+  border-color: @tmr_text3;
+}
+
+button:active,
+button:checked {
+  background-image: none;
+  background-color: @tmr_muted;
+  border-color: @tmr_ink;
+  color: @tmr_ink;
+  box-shadow: none;
+}
+
+button:disabled {
+  background-color: @tmr_muted;
+  border-color: @tmr_border;
+  color: @tmr_text3;
+}
+
+button.flat {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+button.flat:hover {
+  background-color: @tmr_muted;
+}
+
+/* Primary actions (OK, Save, Export...) use the TMR primary pair:
+ * ink with yellow text in Light, yellow with ink text in Dark. */
+button.suggested-action,
+button.default {
+  background-image: none;
+  background-color: @tmr_primary_bg;
+  border-color: @tmr_primary_bg;
+  color: @tmr_primary_fg;
+  font-weight: 700;
+}
+
+button.suggested-action:hover,
+button.default:hover {
+  background-color: @tmr_primary_bg;
+  border-color: @tmr_yellow;
+}
+
+/* The active tool in the left tool box: solid yellow, ink icon.
+ * This is the design's strongest cue for "you are using this tool". */
+#tool-toolbar button {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+#tool-toolbar button:hover {
+  background-color: @tmr_muted;
+  border-color: @tmr_border;
+}
+
+#tool-toolbar button:checked,
+#tool-toolbar button:checked:hover {
+  background-color: @tmr_yellow;
+  border-color: @tmr_yellow;
+  color: @tmr_on_yellow;
+}
+
+#tool-toolbar button:checked image {
+  color: @tmr_on_yellow;
+}
+
+/* Tool toolbar along the top: the white "tool controls" strip */
+#TopToolbars,
+#Tool-Toolbars {
+  background-color: @tmr_surface;
+  border-bottom: 1px solid @tmr_border;
+}
+
+/* ------------------------------------------------------------------
+ * Focus: a yellow ring for keyboard focus everywhere
+ * ------------------------------------------------------------------ */
+* {
+  outline-color: @tmr_yellow;
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: -2px;
+  -gtk-outline-radius: 6px;
+}
+
+/* ------------------------------------------------------------------
+ * Text entries and spin buttons
+ * ------------------------------------------------------------------ */
+entry,
+spinbutton:not(.vertical) {
+  background-image: none;
+  background-color: @tmr_surface;
+  border-color: @tmr_border;
+  color: @tmr_ink;
+  box-shadow: none;
+}
+
+entry:focus,
+spinbutton:focus:not(.vertical) {
+  border-color: @tmr_yellow;
+  box-shadow: inset 0 0 0 1px @tmr_yellow;
+}
+
+entry:disabled,
+spinbutton:disabled {
+  background-color: @tmr_muted;
+  color: @tmr_text3;
+}
+
+spinbutton:not(.vertical) button {
+  background-color: transparent;
+  border-color: transparent;
+  color: @tmr_text2;
+}
+
+/* ------------------------------------------------------------------
+ * Selection
+ * ------------------------------------------------------------------ */
+selection,
+entry selection,
+label selection {
+  background-color: @tmr_yellow;
+  color: @tmr_on_yellow;
+}
+
+/* List and tree rows get the softer yellow tint so text stays readable */
+treeview.view:selected,
+treeview.view:selected:focus,
+row:selected,
+flowboxchild:selected {
+  background-color: @tmr_yellowtint;
+  color: @tmr_ink;
+}
+
+/* ------------------------------------------------------------------
+ * Check boxes, radio buttons, switches, sliders, progress
+ * ------------------------------------------------------------------ */
+check:checked,
+check:indeterminate,
+radio:checked,
+radio:indeterminate {
+  background-image: none;
+  background-color: @tmr_primary_bg;
+  border-color: @tmr_primary_bg;
+  color: @tmr_primary_fg;
+}
+
+switch:checked {
+  background-image: none;
+  background-color: @tmr_primary_bg;
+  border-color: @tmr_primary_bg;
+}
+
+scale highlight,
+progressbar progress,
+levelbar block.filled {
+  background-image: none;
+  background-color: @tmr_yellow;
+  border-color: @tmr_yellow;
+}
+
+/* ------------------------------------------------------------------
+ * Tooltips: ink cards, like the design's "locked tool" tooltip
+ * ------------------------------------------------------------------ */
+tooltip,
+tooltip.background {
+  background-color: #1A1A1A;
+  color: #F2F2F2;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  text-shadow: none;
+}
+
+tooltip * {
+  color: #F2F2F2;
+}
+
+/* ------------------------------------------------------------------
+ * Status bar and palette strip along the bottom
+ * ------------------------------------------------------------------ */
+#Statusbar {
+  background-color: @tmr_surface;
+  border-top: 1px solid @tmr_border;
+  color: @tmr_text2;
+}
+
+/* ------------------------------------------------------------------
+ * Headings: Archivo where GTK marks text as a title
+ * ------------------------------------------------------------------ */
+.title,
+.dialog-title,
+.heading {
+  font-family: "Archivo", sans-serif;
+  font-weight: 700;
+}
+
+/* Links in TMR cobalt */
+*:link,
+button:link,
+button:visited {
+  color: @tmr_cobalt;
+}

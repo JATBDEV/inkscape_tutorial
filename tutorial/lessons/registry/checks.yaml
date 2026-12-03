@@ -1,0 +1,4 @@
+# Allowed check names. Anything else fails lessonlint.
+schema: 1
+checks: [selected, selected_nodes, object, count, all_objects, "no", layer, tool_active,
+         command_used, dialog_open, doc, exported, path, pref, auto, all, any, "not"]

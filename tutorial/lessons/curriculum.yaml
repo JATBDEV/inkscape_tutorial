@@ -1,0 +1,31 @@
+schema: 1
+title: Inkscape Curriculum
+modules:
+  F1: {title: Meet the canvas,        track: foundations, prereq: []}
+  F2: {title: Shapes and selection,   track: foundations, prereq: [F1]}
+  F3: {title: Colour and stroke,      track: foundations, prereq: [F2]}
+  F4: {title: Arrange,                track: foundations, prereq: [F3]}
+  L1: {title: Laser file prep,        track: laser,       prereq: [F3]}
+  L2: {title: Fit and joints,         track: laser,       prereq: [L1, I2]}
+  L3: {title: Engraving,              track: laser,       prereq: [L2, I4]}
+  L4: {title: Production,             track: laser,       prereq: [L3]}
+  V1: {title: Weeding-friendly design, track: vinyl,      prereq: [F4, I2, T2]}
+  V2: {title: Print-ready,            track: vinyl,       prereq: [V1]}
+  I1: {title: Paths,                  track: illustration, prereq: [F4]}
+  I2: {title: Path operations,        track: illustration, prereq: [I1]}
+  I3: {title: Gradients and effects,  track: illustration, prereq: [I2]}
+  I4: {title: Trace and clean,        track: illustration, prereq: [I3]}
+  T1: {title: Text basics,            track: type,        prereq: [F4]}
+  T2: {title: Text on paths and shapes, track: type,      prereq: [T1]}
+  X1: {title: Symbols and clones,     track: advanced,    prereq: [L4, V2, I4, T2]}
+  X2: {title: Extensions,             track: advanced,    prereq: [X1]}
+  X3: {title: Under the hood,         track: advanced,    prereq: [X2]}
+  X4: {title: Colour and export,      track: advanced,    prereq: [X3]}
+  X5: {title: Workflow,               track: advanced,    prereq: [X4]}
+  CAP: {title: Capstone,              track: advanced,    prereq: [X5]}
+# title and blurb are shown on the Welcome screen pathway cards.
+pathways:
+  first-steps:     {title: First steps, blurb: "Never used a drawing app? Start here.", modules: [F1, F2, F3, F4]}
+  laser-induction: {title: Laser induction, blurb: "Everything you need before booking the laser.", modules: [F1, F2, F3, L1], note: "Staff sign-off required at end of L1"}
+  junior:          {title: Junior, blurb: "Shorter lessons for ages 8 to 13.", modules: [F1, F2, F3, F4], variant: junior}
+  full:            {title: Full curriculum, blurb: "Every module, at your own pace.", modules: all}

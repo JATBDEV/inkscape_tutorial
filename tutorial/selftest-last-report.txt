@@ -1,0 +1,60 @@
+TMR tutorial self-test
+
+== L1-01-set-up-document  Set up the document
+  PASS open-doc-props
+  PASS set-units
+  PASS set-size
+
+== L1-02-exact-size  Make things the exact size
+  PASS draw-rect
+  PASS set-size
+  PASS circle
+
+== L1-03-cut-lines-are-strokes  Cut lines are strokes
+  PASS pick-square
+  PASS no-fill
+  PASS stroke-colour
+  PASS stroke-width
+
+== L1-04-score-and-engrave  Score and engrave
+  PASS score-line
+  PASS engrave-fill
+  PASS no-mixing
+  PASS order
+
+== L1-05-words-to-shapes  Turn words into shapes
+  PASS type
+  PASS pick-font
+  PASS to-path
+
+== L1-06-closed-paths  Close the gaps
+  PASS node-tool
+  SKIP find-ends: picking single nodes needs the on-canvas node handles, so check it by hand
+  PASS join
+
+== L1-07-overlaps-and-combine  Remove overlaps
+  PASS select-both
+  PASS union
+  PASS hole
+  PASS duplicates
+
+== L1-08-fit-kerf-and-offset  Make it fit (kerf)
+  PASS read (read-only step, Continue)
+  PASS shrink-slot
+  PASS grow-tab
+
+== L1-09-tidy-up  Tidy up before you send it
+  PASS select-all
+  PASS off-page
+  PASS hidden
+  PASS tiny
+  PASS names
+
+== L1-10-preflight-and-export  Pre-flight and export
+  PASS build
+  PASS export
+
+== resume after a restart (L1-03-cut-lines-are-strokes)
+  PASS the lesson drawing came back at the same step
+
+RESULT: 34 passed, 0 failed, 1 skipped
