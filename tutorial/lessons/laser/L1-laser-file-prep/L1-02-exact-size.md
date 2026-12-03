@@ -31,7 +31,7 @@ Make the rectangle exactly 60 mm square.
 - Hint: Click the rectangle with the select tool first.
 - Hint: Type 60 in W, press Tab, type 60 in H, press Enter.
 - Demo: tool select
-- Solve: tool select; attr r1 width 60; attr r1 height 60
+- Solve: tool select; size r1 60 60 mm
 
 ```check
 object: {type: rect, width_mm: {equals: 60, tol: 0.1}, height_mm: {equals: 60, tol: 0.1}}
@@ -45,7 +45,7 @@ Make a circle exactly 6 mm across.
 - Hint: Use the ellipse tool (press E).
 - Hint: Same W and H boxes as before.
 - Demo: tool ellipse
-- Solve: add circle id=c6 cx=120 cy=40 r=3 style=fill:#cccccc
+- Solve: add circle id=c6 cx=120 cy=40 r=3 style=fill:#cccccc; size c6 6 6 mm
 
 ```check
 object: {type: ellipse, width_mm: {equals: 6, tol: 0.1}, height_mm: {equals: 6, tol: 0.1}}

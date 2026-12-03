@@ -5,6 +5,7 @@
  */
 
 #include "tutorial/tutorial-manager.h"
+#include "tutorial/self-test.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,6 +18,7 @@
 #include <glib/gstdio.h>
 #include <giomm/file.h>
 #include <giomm/simpleaction.h>
+#include <gtkmm/messagedialog.h>
 #include <gtkmm/application.h>
 #include <gtkmm/applicationwindow.h>
 #include <glibmm/fileutils.h>
@@ -587,11 +589,38 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
             return;
         }
     }
+    // Decide before opening: practice drawings are swapped out in the same window. Only a drawing
+    // the learner saved to a file of their own is asked about.
+    auto old = desktop->getDocument();
+    bool replace = true;
+    if (old && old->getDocumentFilename()) {
+        std::string old_path = old->getDocumentFilename();
+        auto norm = [](std::string x) {
+            for (auto &c : x) c = c == '\\' ? '/' : g_ascii_tolower(c);
+            return x;
+        };
+        bool practice = norm(old_path).rfind(norm(work_dir), 0) == 0; // one of our lesson copies
+        if (!practice && !SelfTest::active()) {
+            auto top = desktop->getToplevel();
+            auto name = Glib::path_get_basename(old_path);
+            Gtk::MessageDialog ask(old->isModifiedSinceSave()
+                                       ? "\"" + name + "\" has changes that aren't saved."
+                                       : "Open the lesson drawing in this window?",
+                                   false, Gtk::MESSAGE_QUESTION, Gtk::BUTTONS_NONE, true);
+            if (top) ask.set_transient_for(*top);
+            ask.set_secondary_text(old->isModifiedSinceSave()
+                                       ? "Keep your drawing open and use a new window for the lesson, or close it "
+                                         "without saving and open the lesson here."
+                                       : "\"" + name + "\" is saved, so nothing is lost if the lesson opens here.");
+            ask.add_button("New window", Gtk::RESPONSE_NO);
+            ask.add_button(old->isModifiedSinceSave() ? "Discard changes, open here" : "Open here",
+                           Gtk::RESPONSE_YES);
+            ask.set_default_response(old->isModifiedSinceSave() ? Gtk::RESPONSE_NO : Gtk::RESPONSE_YES);
+            replace = ask.run() == Gtk::RESPONSE_YES;
+        }
+    }
     auto doc = app->document_open(Gio::File::create_for_path(dst_path));
     if (!doc) return;
-    // Replace the open drawing only if nothing would be lost; otherwise use a new window.
-    auto old = desktop->getDocument();
-    bool replace = old && !old->isModifiedSinceSave();
     app->create_window(doc, replace);
 }
 

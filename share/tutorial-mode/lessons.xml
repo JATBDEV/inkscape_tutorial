@@ -52,9 +52,9 @@
   </curriculum>
   <machine id="xtool-p2" name="xTool P2" kind="CO2 laser" bed_w_mm="600" bed_h_mm="300" cut_stroke="#ff0000" cut_name="red" cut_max_mm="0.1" score_stroke="#0000ff" score_name="blue" score_max_mm="0.1" engrave_fill="#000000" kerf_mm="0.15" min_feature_mm="1" export="SVG"/>
   <module id="L1" title="Laser file prep" machine="xTool P2">
-    <lesson id="L1-01-set-up-document" title="Set up the document" minutes="5">
+    <lesson id="L1-01-set-up-document" title="Set up the document" minutes="5" setup="media/L1/L1-01-start.svg">
       <unlock name="document-properties"/>
-      <intro>The xTool P2 works in real millimetres. If your page is in pixels or the wrong size, everything will be the wrong size when it is cut. We fix that first.</intro>
+      <intro>The xTool P2 works in real millimetres. This page is set up in pixels and the wrong size, like many files you download, so everything would come out the wrong size when cut. We fix that first.</intro>
       <step id="open-doc-props">
         <say>Open Document Properties.
 1. Click the File menu at the top left.
@@ -120,7 +120,7 @@
         <hint>Click the rectangle with the select tool first.</hint>
         <hint>Type 60 in W, press Tab, type 60 in H, press Enter.</hint>
         <demo>tool select</demo>
-        <solve>tool select; attr r1 width 60; attr r1 height 60</solve>
+        <solve>tool select; size r1 60 60 mm</solve>
         <check name="object">
           <arg key="type" value="rect"/>
           <arg key="width_mm" equals="60" tol="0.1"/>
@@ -134,7 +134,7 @@
         <hint>Use the ellipse tool (press E).</hint>
         <hint>Same W and H boxes as before.</hint>
         <demo>tool ellipse</demo>
-        <solve>add circle id=c6 cx=120 cy=40 r=3 style=fill:#cccccc</solve>
+        <solve>add circle id=c6 cx=120 cy=40 r=3 style=fill:#cccccc; size c6 6 6 mm</solve>
         <check name="object">
           <arg key="type" value="ellipse"/>
           <arg key="width_mm" equals="6" tol="0.1"/>

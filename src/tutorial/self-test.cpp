@@ -2,7 +2,7 @@
 /** @file
  * TMR tutorial mode: automatic lesson playthrough. See self-test.h.
  *
- * Solve language (one or more "- Solve:" lines per step, steps separated by ";"):
+ * Solve language (one or more "- Solve:" lines per step, commands separated by "; "):
  *   doc-units <unit>                display units, e.g. "doc-units mm"
  *   doc-size <w> <h> <unit>         page size, e.g. "doc-size 600 300 mm"
  *   dialog <friendly>               open a dialog through the normal (locked) path
@@ -16,6 +16,8 @@
  *   layer <name>                    add a layer at the top
  *   delete <id>
  *   saved <path>                    tell the lesson a file was saved there
+ *   size <id> <w> <h> <unit>        set the size like the W/H boxes, e.g. "size r1 60 60 mm"
+ *   expect-dialog <friendly>        after the step, that dialog must be open and big enough to see
  *   skip <reason...>                this step can't be played automatically
  */
 
@@ -259,6 +261,20 @@ struct Runner
             DocumentUndo::done(doc, "self-test", "");
             return "";
         }
+        if (op == "size" && w.size() == 5) {
+            // Like typing W and H in the top bar: size <id> <w> <h> <unit>
+            auto obj = doc->getObjectById(w[1]);
+            if (!obj) return "no object " + w[1];
+            auto sel = desktop->getSelection();
+            sel->set(obj);
+            auto box = sel->preferredBounds();
+            if (!box) return "object has no size: " + w[1];
+            double wpx = Util::Quantity::convert(g_ascii_strtod(w[2].c_str(), nullptr), w[4], "px");
+            double hpx = Util::Quantity::convert(g_ascii_strtod(w[3].c_str(), nullptr), w[4], "px");
+            sel->setScaleAbsolute(box->left(), box->left() + wpx, box->top(), box->top() + hpx);
+            DocumentUndo::done(doc, "self-test", "");
+            return "";
+        }
         if (op == "expect-dialog" && w.size() == 2) {
             auto info = Manager::get().tool_info(w[1]);
             if (!info) return "unknown dialog " + w[1];
@@ -296,7 +312,7 @@ struct Runner
         auto &m = Manager::get();
         Lesson const *with_file = nullptr;
         for (auto const &l : m.lessons()) {
-            if (!l.setup.empty() && l.steps.size() > 2) {
+            if (!l.setup.empty() && l.steps.size() > 3) {
                 with_file = &l;
                 break;
             }
@@ -374,10 +390,21 @@ struct Runner
         auto l = m.find_lesson(lesson_ids[lesson]);
         log("");
         log("== " + l->id + "  " + l->title);
+        int windows_before = InkscapeApplication::instance()->get_number_of_windows();
         m.start(l->id, dt());
         step = 0;
-        // Give a starter file time to open in its window.
-        Glib::signal_timeout().connect_once([this] { play_step(); }, 1500);
+        // Give a starter file time to open, then check it replaced the practice drawing.
+        bool has_file = !l->setup.empty();
+        Glib::signal_timeout().connect_once(
+            [this, windows_before, has_file] {
+                int now = InkscapeApplication::instance()->get_number_of_windows();
+                if (has_file && now > windows_before) {
+                    ++fail;
+                    log("  FAIL start: the lesson drawing opened in a new window instead of this one");
+                }
+                play_step();
+            },
+            1500);
     }
 
     void play_step()

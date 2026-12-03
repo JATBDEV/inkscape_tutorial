@@ -5,8 +5,9 @@ module: L1
 minutes: 5
 requires: []
 unlocks: {tools: [document-properties]}
+setup: {open: media/L1-01-start.svg}
 ---
-The {{name}} works in real millimetres. If your page is in pixels or the wrong size, everything will be the wrong size when it is cut. We fix that first.
+The {{name}} works in real millimetres. This page is set up in pixels and the wrong size, like many files you download, so everything would come out the wrong size when cut. We fix that first.
 
 ## Step: open-doc-props
 Open Document Properties.
