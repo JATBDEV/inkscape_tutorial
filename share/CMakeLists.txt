@@ -43,6 +43,7 @@ install(DIRECTORY extensions DESTINATION ${INKSCAPE_SHARE_INSTALL}
     PATTERN "other/inkman" EXCLUDE
 )
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/extensions/other/inkman")  # TMR: the extension manager was not vendored into the fork
 install(DIRECTORY extensions/other/inkman DESTINATION ${INKSCAPE_SHARE_INSTALL}/extensions/inkman/
     COMPONENT extension_manager
     PATTERN "tests" EXCLUDE
@@ -51,6 +52,7 @@ install(DIRECTORY extensions/other/inkman DESTINATION ${INKSCAPE_SHARE_INSTALL}/
     PATTERN "requirements.txt" EXCLUDE
     PATTERN "pyproject.toml" EXCLUDE
 )
+endif()
 
 if(WIN32)
     install(

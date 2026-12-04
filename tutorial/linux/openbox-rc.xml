@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Minimal window manager setup for the virtual screen: app windows open maximised, like on a
+     learner's PC. Used by headless.sh and session.sh. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
+  <placement><policy>Smart</policy><center>yes</center></placement>
+  <desktops><number>1</number></desktops>
+  <applications>
+    <application type="normal" class="Inkscape"><maximized>yes</maximized></application>
+    <application type="normal" class="org.inkscape.Inkscape"><maximized>yes</maximized></application>
+  </applications>
+</openbox_config>

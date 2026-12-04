@@ -19,6 +19,10 @@
  *   size <id> <w> <h> <unit>        set the size like the W/H boxes, e.g. "size r1 60 60 mm"
  *   expect-dialog <friendly>        after the step, that dialog must be open and big enough to see
  *   skip <reason...>                this step can't be played automatically
+ *
+ * Screenshots: also set TMR_SHOTS=<folder> and every step is captured twice, as the learner sees it
+ * before answering (<lesson>-<nn>-<step>-a.png) and after the panel has moved on (...-b.png).
+ * tutorial/linux/selftest.sh uses this for the headless click-through.
  */
 
 #include "tutorial/self-test.h"
@@ -26,6 +30,8 @@
 #include <fstream>
 #include <sstream>
 
+#include <gdk/gdk.h>
+#include <gtk/gtk.h>
 #include <glibmm/main.h>
 #include <glibmm/miscutils.h>
 #include <giomm/application.h>
@@ -68,6 +74,31 @@ struct Runner
     int pass = 0, fail = 0, skip = 0;
     std::string step_note;
     std::vector<std::string> expect_dialogs; // dialogs that must be open and visible after this step
+    std::string shot_done;                   // last step captured (TMR_SHOTS)
+
+    /// Save a PNG of the active window into $TMR_SHOTS, if set.
+    static void shot(std::string const &name)
+    {
+        static auto const dir = Glib::getenv("TMR_SHOTS");
+        auto app = InkscapeApplication::instance();
+        auto win = app ? app->get_active_window() : nullptr;
+        if (dir.empty() || !win) return;
+        auto gw = gtk_widget_get_window(GTK_WIDGET(win->gobj()));
+        if (!gw) return;
+        auto pb = gdk_pixbuf_get_from_window(gw, 0, 0, gdk_window_get_width(gw), gdk_window_get_height(gw));
+        if (!pb) return;
+        gdk_pixbuf_save(pb, Glib::build_filename(dir, name + ".png").c_str(), "png", nullptr, nullptr);
+        g_object_unref(pb);
+    }
+
+    std::string shot_name(int at) const
+    {
+        auto nn = std::to_string(at + 1);
+        if (nn.size() < 2) nn = "0" + nn;
+        auto l = Manager::get().current();
+        return (l ? l->id : std::string("lesson")) + "-" + nn + "-" +
+               (l && at < (int)l->steps.size() ? l->steps[at].id : std::string("end"));
+    }
 
     static SPDesktop *dt()
     {
@@ -435,6 +466,15 @@ struct Runner
         }
         step = m.current_step();
         auto const &s = l->steps[step];
+        // With screenshots on, give the window a moment to finish redrawing first.
+        if (!Glib::getenv("TMR_SHOTS").empty()) {
+            auto key = shot_name(step);
+            if (shot_done != key) {
+                shot_done = key;
+                Glib::signal_timeout().connect_once([this, key] { shot(key + "-a"); play_step(); }, 700);
+                return;
+            }
+        }
         bool skipped = false;
         std::string error;
         step_note.clear();
@@ -482,8 +522,10 @@ struct Runner
         // The panel must notice and move on by itself (about 1.2 s).
         auto lesson_id = l->id;
         int at = step;
+        auto shot_b = shot_name(step) + "-b";
         Glib::signal_timeout().connect_once(
-            [this, lesson_id, at, name] {
+            [this, lesson_id, at, name, shot_b] {
+                shot(shot_b);
                 auto &mm = Manager::get();
                 bool moved = !mm.current() || mm.current()->id != lesson_id || mm.current_step() != at;
                 std::string dialog_problem = check_dialogs();
