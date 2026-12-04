@@ -1,0 +1,38 @@
+# Builds Tutorial Mode on Linux (Intel and ARM) and plays every lesson headless.
+# The report and a screenshot of every step are attached to the run as "selftest-<arch>".
+name: Linux build and lesson playthrough
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: tutorial/linux/install-deps.sh
+      - name: Restore compiler cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.runner }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.runner }}-
+      - name: Build
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 2G
+        run: tutorial/linux/build.sh
+      - name: Play every lesson
+        run: tutorial/linux/selftest.sh build-linux/selftest
+      - name: Keep report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-${{ runner.arch }}
+          path: build-linux/selftest
+          if-no-files-found: ignore

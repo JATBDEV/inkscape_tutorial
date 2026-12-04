@@ -59,3 +59,5 @@ tags
 
 # YCM code completer
 .ycm_*
+/build-linux/
+/.ccache/

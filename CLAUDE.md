@@ -33,6 +33,14 @@ Nothing here was compiled or run; it comes from reading source.
   tool-toolbar.cpp, canvas-grid.cpp, desktop-widget.cpp, file.cpp (note_saved for the "exported" check),
   inkscape-application.cpp on_activate (a second launch raises the lesson drawing window).
 
+## 1a. Build and test on Linux (cloud containers)
+
+No Windows PC needed: `tutorial/linux/README.md`. In short: `tutorial/linux/install-deps.sh`, then
+`tutorial/linux/build.sh`, then `tutorial/linux/selftest.sh` (playthrough on a virtual screen with a
+screenshot of every step in `build-linux/selftest/shots`). `tutorial/linux/session.sh` drives the app
+by hand (start / shot / click / key / type). GitHub Actions runs the same on Intel and ARM for every PR.
+Do this before handing James a build; then do the final check on Windows.
+
 ## 2. Build (Windows)
 
 - Upstream's Windows build is MSYS2 **UCRT64** + CMake + Ninja. Wiki:

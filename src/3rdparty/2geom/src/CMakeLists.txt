@@ -1,6 +1,6 @@
 add_subdirectory(2geom)
 add_subdirectory(performance-tests EXCLUDE_FROM_ALL)
-if(GTK3_FOUND)
+if(GTK3_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/toys/CMakeLists.txt")  # TMR: toys were not vendored into the fork
   add_subdirectory(toys EXCLUDE_FROM_ALL)
 else()
   message("Not building toys as they require GTK3.")
