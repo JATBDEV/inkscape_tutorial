@@ -40,6 +40,26 @@ $S stop
 
 Set `TMR_PROFILE=<folder>` to keep a profile between runs. The app log is in `/tmp/tmr-session77/app.log`.
 
+## Streaming it to a browser
+
+```bash
+TMR_VNC_PASSWORD=secret tutorial/linux/stream.sh      # then open http://<host>:6080/vnc.html
+```
+
+One shared screen through noVNC: everyone with the link and password sees and drives the same app.
+The app comes back if someone closes it.
+
+### On a server (Oracle Cloud Always Free, Ampere A1, Ubuntu 24.04)
+
+1. On the server: `curl -fsSL https://raw.githubusercontent.com/JATBDEV/inkscape_tutorial/<branch>/tutorial/linux/server-setup.sh | sudo TMR_BRANCH=<branch> bash`
+   (about an hour; run it again later to update). It builds, installs the `tmr-stream` service and opens port 6080 in the server's own firewall.
+2. In the Oracle console: Networking → Virtual cloud networks → the VCN → Security lists → Default security list →
+   Add ingress rules: source `0.0.0.0/0`, TCP, destination port `6080`.
+3. Open `http://<public-ip>:6080/vnc.html?autoconnect=1&resize=scale`. Password: `sudo cat /etc/tmr-stream.env`.
+
+Plain HTTP with an 8-character VNC password is fine for trying it out; put it behind HTTPS (e.g. Caddy
+with a domain) before sharing it widely.
+
 ## What's in here
 
 | File | What |
@@ -50,6 +70,8 @@ Set `TMR_PROFILE=<folder>` to keep a profile between runs. The app log is in `/t
 | `selftest.sh` | lint + lesson playthrough + screenshots |
 | `session.sh` | hand-driven click-through |
 | `openbox-rc.xml` | window manager setup for the virtual screen |
+| `stream.sh` | streams the app to the browser (x11vnc + noVNC) |
+| `server-setup.sh` | one-shot server install as a systemd service |
 | `Dockerfile` | the same, in a container (amd64 or arm64) |
 | `../../.github/workflows/linux-selftest.yml` | GitHub Actions: builds on Intel and ARM and plays every lesson on every pull request; report and screenshots are attached to the run |
 
@@ -62,5 +84,3 @@ Set `TMR_PROFILE=<folder>` to keep a profile between runs. The app log is in `/t
   bit on 62 upstream scripts. All restored from upstream `INKSCAPE_1_4_4`. Two not-vendored upstream
   folders are now optional in CMake: lib2geom's `src/toys` and the extension manager (`share/extensions/other/inkman`).
 - PDF import stays off to match Windows, although Ubuntu's poppler would work.
-- Next phase: host it on an Oracle Cloud Always Free ARM server and stream it to the browser
-  (Xpra HTML5 or noVNC), so people can try it from a link.
