@@ -15,7 +15,7 @@ $SUDO apt-get install -y --no-install-recommends \
   libjpeg-dev libpng-dev liblcms2-dev libxml2-dev libxslt1-dev zlib1g-dev libsoup2.4-dev \
   libgraphicsmagick++1-dev libexif-dev \
   python3 python3-yaml python3-lxml python3-numpy python3-tinycss2 python3-cssselect \
-  adwaita-icon-theme hicolor-icon-theme fonts-dejavu-core fonts-liberation \
+  librsvg2-common adwaita-icon-theme hicolor-icon-theme fonts-dejavu-core fonts-liberation \
   xvfb xauth dbus-x11 openbox at-spi2-core xdotool imagemagick x11-utils
 # Optional, for the browser-streamed version later (see tutorial/linux/README.md):
 #   sudo apt-get install -y xpra   (or tigervnc-standalone-server novnc websockify)
