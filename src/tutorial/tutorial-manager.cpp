@@ -482,19 +482,75 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
     }
 }
 
-void Manager::resume(SPDesktop *desktop)
+void Manager::resume(SPDesktop *desktop, bool first_window)
 {
     auto lesson = current();
     if (!lesson || current_finished() || !desktop) return;
     if (!lesson->setup.empty()) {
-        open_setup_file(*lesson, desktop, true); // the drawing the steps are about
-    } else if (_step > 0) {
+        if (lesson_drawing_open()) return; // already on screen in another window
+        auto doc = desktop->getDocument();
+        bool blank = doc && !doc->getDocumentFilename() && !doc->isModifiedSinceSave();
+        if (blank || first_window) {
+            open_setup_file(*lesson, desktop, true); // the drawing the steps are about
+        }
+    } else if (first_window && _step > 0) {
         // Nothing to reopen: the earlier steps were done in a drawing that is gone, so start over.
         _step = 0;
         begin_step();
         save_progress();
         _changed.emit();
     }
+}
+
+static std::string norm_path(std::string x)
+{
+    for (auto &c : x) c = c == '\\' ? '/' : g_ascii_tolower(c);
+    return x;
+}
+
+std::string Manager::work_copy_path(Lesson const &lesson) const
+{
+    return Glib::build_filename(IO::Resource::profile_path("tutorial-work"), Glib::path_get_basename(lesson.setup));
+}
+
+bool Manager::has_lesson_drawing(SPDesktop *desktop) const
+{
+    auto lesson = current();
+    auto doc = desktop ? desktop->getDocument() : nullptr;
+    if (!lesson || lesson->setup.empty() || !doc || !doc->getDocumentFilename()) return false;
+    return norm_path(doc->getDocumentFilename()) == norm_path(work_copy_path(*lesson));
+}
+
+bool Manager::lesson_drawing_open() const
+{
+    auto app = InkscapeApplication::instance();
+    if (!app || !app->gtk_app()) return false;
+    for (auto w : app->gtk_app()->get_windows()) {
+        auto win = dynamic_cast<InkscapeWindow *>(w);
+        if (win && has_lesson_drawing(win->get_desktop())) return true;
+    }
+    return false;
+}
+
+bool Manager::present_lesson_drawing() const
+{
+    auto app = InkscapeApplication::instance();
+    if (!app || !app->gtk_app()) return false;
+    for (auto w : app->gtk_app()->get_windows()) {
+        auto win = dynamic_cast<InkscapeWindow *>(w);
+        if (win && has_lesson_drawing(win->get_desktop())) {
+            win->present();
+            return true;
+        }
+    }
+    return false;
+}
+
+void Manager::show_lesson_drawing(SPDesktop *desktop)
+{
+    auto lesson = current();
+    if (!lesson || lesson->setup.empty() || !desktop || present_lesson_drawing()) return;
+    open_setup_file(*lesson, desktop, true);
 }
 
 void Manager::leave()
@@ -579,7 +635,7 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
     }
     auto work_dir = IO::Resource::profile_path("tutorial-work");
     g_mkdir_with_parents(work_dir.c_str(), 0755);
-    auto dst_path = Glib::build_filename(work_dir, Glib::path_get_basename(src_path));
+    auto dst_path = work_copy_path(lesson);
     if (!keep_work || !Glib::file_test(dst_path, Glib::FILE_TEST_EXISTS)) {
         try {
             Gio::File::create_for_path(src_path)->copy(Gio::File::create_for_path(dst_path),
@@ -595,11 +651,7 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
     bool replace = true;
     if (old && old->getDocumentFilename()) {
         std::string old_path = old->getDocumentFilename();
-        auto norm = [](std::string x) {
-            for (auto &c : x) c = c == '\\' ? '/' : g_ascii_tolower(c);
-            return x;
-        };
-        bool practice = norm(old_path).rfind(norm(work_dir), 0) == 0; // one of our lesson copies
+        bool practice = norm_path(old_path).rfind(norm_path(work_dir), 0) == 0; // one of our lesson copies
         if (!practice && !SelfTest::active()) {
             auto top = desktop->getToplevel();
             auto name = Glib::path_get_basename(old_path);

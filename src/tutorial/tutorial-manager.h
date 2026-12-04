@@ -109,9 +109,20 @@ public:
     /// Start (or restart) a lesson. Opens its starter file if it has one.
     void start(std::string const &lesson_id, SPDesktop *desktop);
     void leave();
-    /// On startup: if a lesson was left half done, reopen its drawing (the learner's working copy),
-    /// or restart it from step 1 when it has no drawing of its own to go back to.
-    void resume(SPDesktop *desktop);
+    /// A window has opened (startup, a second launch of the app, File > New). If a lesson is half
+    /// done and its drawing (the learner's working copy) is not open in any window, bring it back
+    /// into this window when the window holds only an untouched blank drawing.
+    /// first_window: the first window of this run. There a named drawing is asked about rather than
+    /// left alone, and a lesson with no drawing of its own restarts from step 1.
+    void resume(SPDesktop *desktop, bool first_window = true);
+    /// The current lesson's drawing is open in some window.
+    bool lesson_drawing_open() const;
+    /// This desktop shows the current lesson's drawing.
+    bool has_lesson_drawing(SPDesktop *desktop) const;
+    /// Bring the lesson drawing to the learner: raise the window that has it, or open it here.
+    void show_lesson_drawing(SPDesktop *desktop);
+    /// Raise the window that holds the lesson drawing. False if none does.
+    bool present_lesson_drawing() const;
     /// Move to the next step; finishing the last step completes the lesson.
     void advance();
     /// Go back one step (never un-completes a lesson).
@@ -175,6 +186,7 @@ private:
     ToolInfo const *tool_by_name(std::string const &name) const;
     std::string locked_message(std::string const &friendly, std::string const &fallback) const;
     void open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool keep_work = false);
+    std::string work_copy_path(Lesson const &lesson) const;
     std::vector<SPItem *> all_items(SPDocument *doc) const;
     Result match_item(SPItem *item, std::vector<Arg> const &args, bool skip_counts) const;
 

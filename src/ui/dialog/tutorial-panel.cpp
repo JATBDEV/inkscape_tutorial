@@ -271,8 +271,13 @@ TutorialPanel::TutorialPanel()
     // opened up in place (its instructions, Show me / Hint and the hint card).
     _steps_after.set_spacing(6);
     _step_row.set_margin_start(2);
-    for (auto w : std::vector<Gtk::Widget *>{&_intro, &_recap_card, &_steps_heading, &_steps, &_step_row,
-                                             &_actions, &_hint_card, &_steps_after}) {
+    // Shown when this window does not hold the lesson drawing (closed, or a new window).
+    _drawing_btn.set_label("This window doesn't have the lesson drawing. Open it");
+    cls(_drawing_btn, "tmr-link");
+    _drawing_btn.set_halign(Gtk::ALIGN_START);
+    _drawing_btn.signal_clicked().connect([this] { Manager::get().show_lesson_drawing(getDesktop()); });
+    for (auto w : std::vector<Gtk::Widget *>{&_intro, &_recap_card, &_steps_heading, &_steps, &_drawing_btn,
+                                             &_step_row, &_actions, &_hint_card, &_steps_after}) {
         UI::pack_start(_body, *w, false, false);
     }
     _lesson_scroll.add(_body);
@@ -332,15 +337,22 @@ TutorialPanel::TutorialPanel()
     // the current state (empty hint box, number badge, Show me without a demo...) reappear empty.
     for (auto w : std::vector<Gtk::Widget *>{&_intro, &_step_row, &_step_body, &_actions, &_demo_btn,
                                              &_hint_btn, &_continue_btn, &_hint_card, &_more_hint_btn,
-                                             &_recap_card, &_unlocked, &_map_btn, &_back_btn, &_next_btn}) {
+                                             &_recap_card, &_unlocked, &_map_btn, &_back_btn, &_next_btn,
+                                             &_drawing_btn}) {
         w->set_no_show_all(true);
     }
     Tutorial::SelfTest::maybe_start(); // only when TMR_SELFTEST is set
-    // A lesson left half done last time: bring its drawing back (once per run).
-    static bool resumed = false;
-    if (!resumed && !Tutorial::SelfTest::active()) {
-        resumed = true;
-        Glib::signal_idle().connect_once([this] { Manager::get().resume(work_desktop()); });
+    // A lesson left half done: bring its drawing back into this window. Every window gets a panel,
+    // so this also covers a second launch of the app (which opens a blank window in the running one)
+    // and a drawing that was closed. Manager::resume() leaves it alone when it is already open.
+    if (!Tutorial::SelfTest::active()) {
+        static bool first_window = true;
+        bool first = first_window;
+        first_window = false;
+        _resume_idle = Glib::signal_idle().connect([this, first] {
+            Manager::get().resume(work_desktop(), first);
+            return false;
+        });
     }
     _continue_btn.hide();
     rebuild();
@@ -349,6 +361,7 @@ TutorialPanel::TutorialPanel()
 TutorialPanel::~TutorialPanel()
 {
     _tick.disconnect();
+    _resume_idle.disconnect();
     _auto_next.disconnect();
     _changed.disconnect();
 }
@@ -581,6 +594,7 @@ bool TutorialPanel::on_tick()
     if (!lesson || m.current_finished()) {
         return true;
     }
+    _drawing_btn.set_visible(!lesson->setup.empty() && getDesktop() && !m.has_lesson_drawing(getDesktop()));
     int step = m.current_step();
     bool last = step + 1 >= (int)lesson->steps.size();
     std::string next_name = last ? "Finish lesson" : "Next: " + step_name(lesson->steps[step + 1].say);
