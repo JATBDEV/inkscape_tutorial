@@ -21,6 +21,7 @@
 #include <gtkmm/messagedialog.h>
 #include <gtkmm/application.h>
 #include <gtkmm/applicationwindow.h>
+#include <glibmm/datetime.h>
 #include <glibmm/fileutils.h>
 #include <glibmm/main.h>
 #include <glibmm/miscutils.h>
@@ -376,6 +377,28 @@ void Manager::load_lessons()
 // A small JSON file in the profile folder, written and read by hand
 // (Inkscape has no JSON library): {"schema":1,"completed":[...],"current":"...","step":0}
 
+/// What the lesson-drawing code decided, in tutorial.log in the profile folder, so a learner's
+/// "the drawing didn't open" can be traced afterwards.
+static void tlog(std::string const &line)
+{
+    auto path = IO::Resource::profile_path("tutorial.log");
+    GStatBuf st;
+    bool big = g_stat(path.c_str(), &st) == 0 && st.st_size > 200 * 1024;
+    if (auto f = g_fopen(path.c_str(), big ? "w" : "a")) {
+        auto now = Glib::DateTime::create_now_local().format("%Y-%m-%d %H:%M:%S");
+        fprintf(f, "%s %s\n", now.c_str(), line.c_str());
+        fclose(f);
+    }
+}
+
+static std::string doc_desc(SPDesktop *desktop)
+{
+    auto doc = desktop ? desktop->getDocument() : nullptr;
+    if (!doc) return desktop ? "desktop without document" : "no desktop";
+    std::string name = doc->getDocumentFilename() ? doc->getDocumentFilename() : "(unsaved new drawing)";
+    return name + (doc->isModifiedSinceSave() ? " [changed]" : "");
+}
+
 static std::string progress_path()
 {
     return IO::Resource::profile_path("tutorial-progress.json");
@@ -463,6 +486,7 @@ bool Manager::current_finished() const
 void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
 {
     auto lesson = find_lesson(lesson_id);
+    tlog("start " + lesson_id + ", window has " + doc_desc(desktop));
     if (!lesson) return;
     // What this lesson gives the learner that they didn't have before it started.
     std::vector<std::string> fresh;
@@ -485,9 +509,14 @@ void Manager::start(std::string const &lesson_id, SPDesktop *desktop)
 void Manager::resume(SPDesktop *desktop, bool first_window)
 {
     auto lesson = current();
+    tlog(std::string("resume: lesson=") + (lesson ? lesson->id : "none") + " step=" + std::to_string(_step) +
+         (first_window ? " first window" : " later window") + ", window has " + doc_desc(desktop));
     if (!lesson || current_finished() || !desktop) return;
     if (!lesson->setup.empty()) {
-        if (lesson_drawing_open()) return; // already on screen in another window
+        if (lesson_drawing_open()) {
+            tlog("resume: drawing already open in another window");
+            return;
+        }
         auto doc = desktop->getDocument();
         bool blank = doc && !doc->getDocumentFilename() && !doc->isModifiedSinceSave();
         if (blank || first_window) {
@@ -539,6 +568,7 @@ bool Manager::present_lesson_drawing() const
     for (auto w : app->gtk_app()->get_windows()) {
         auto win = dynamic_cast<InkscapeWindow *>(w);
         if (win && has_lesson_drawing(win->get_desktop())) {
+            tlog("raised the window with the lesson drawing");
             win->present();
             return true;
         }
@@ -631,6 +661,7 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
     auto src_path = Glib::build_filename(data_dir(), lesson.setup);
     if (!app || !Glib::file_test(src_path, Glib::FILE_TEST_EXISTS)) {
         g_warning("Tutorial: starter file missing: %s", src_path.c_str());
+        tlog("open drawing: starter file missing: " + src_path);
         return;
     }
     auto work_dir = IO::Resource::profile_path("tutorial-work");
@@ -642,6 +673,7 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
                                                        Gio::FILE_COPY_OVERWRITE);
         } catch (Glib::Error const &e) {
             g_warning("Tutorial: could not copy starter file: %s", e.what().c_str());
+            tlog("open drawing: could not copy starter file: " + e.what());
             return;
         }
     }
@@ -672,6 +704,7 @@ void Manager::open_setup_file(Lesson const &lesson, SPDesktop *desktop, bool kee
         }
     }
     auto doc = app->document_open(Gio::File::create_for_path(dst_path));
+    tlog("open drawing: " + dst_path + (doc ? "" : " FAILED to open") + (replace ? ", in this window" : ", in a new window"));
     if (!doc) return;
     app->create_window(doc, replace);
 }
