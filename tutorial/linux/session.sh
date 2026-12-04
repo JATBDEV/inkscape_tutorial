@@ -27,7 +27,7 @@ case "$cmd" in
     openbox --config-file "$(dirname "$0")/openbox-rc.xml" >/dev/null 2>&1 &
     echo $! > "$STATE/wm.pid"
     PROFILE="${TMR_PROFILE:-$STATE/profile}"; [ -z "${TMR_PROFILE:-}" ] && rm -rf "$PROFILE"; mkdir -p "$PROFILE"
-    GDK_BACKEND=x11 NO_AT_BRIDGE=1 INKSCAPE_PROFILE_DIR="$PROFILE" \
+    XDG_CONFIG_HOME="$(cd "$(dirname "$0")" && pwd)/gtk-config" GDK_BACKEND=x11 NO_AT_BRIDGE=1 INKSCAPE_PROFILE_DIR="$PROFILE" \
       setsid dbus-run-session -- "$EXE" "$@" >"$STATE/app.log" 2>&1 &
     echo $! > "$STATE/app.pid"
     for _ in $(seq 120); do xdotool search --onlyvisible --name . >/dev/null 2>&1 && break; sleep 0.5; done

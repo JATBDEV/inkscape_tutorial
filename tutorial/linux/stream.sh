@@ -28,7 +28,7 @@ while sleep 5; do
   kill -0 "$VNC" 2>/dev/null && kill -0 "$WEB" 2>/dev/null || { echo "stream stopped"; exit 1; }
   if ! kill -0 "$(cat "$STATE/app.pid")" 2>/dev/null; then   # learner closed the app: bring it back
     EXE="${TMR_EXE:-$HERE/../../build-linux/install/bin/inkscape}"
-    GDK_BACKEND=x11 NO_AT_BRIDGE=1 INKSCAPE_PROFILE_DIR="$TMR_PROFILE" \
+    XDG_CONFIG_HOME="$HERE/gtk-config" GDK_BACKEND=x11 NO_AT_BRIDGE=1 INKSCAPE_PROFILE_DIR="$TMR_PROFILE" \
       setsid dbus-run-session -- "$EXE" >>"$STATE/app.log" 2>&1 &
     echo $! > "$STATE/app.pid"
   fi
