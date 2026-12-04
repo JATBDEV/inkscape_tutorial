@@ -28,3 +28,10 @@ Fixed 2026-12-02 (James said go at 09:50). Not yet re-tested on screen.
 | 17 | Layers and Objects won't open in L1-04 | It only unlocked in L1-09; L1-04 now unlocks it too |
 | 18 | "Step 1 of 3About" and the top bar bunched up | UI::pack_end only right-aligns into spare space; fixed in 6 places |
 | 19 | Fill and Stroke covers the Tutorial tab | Dialogs now open in their own notebook below the Tutorial panel |
+
+## Round 3 (2026-12-04)
+
+| # | Issue | Fix |
+|---|---|---|
+| 20 | L1-04 step 1 asks for the "fold" line, star and circle, but the canvas is a blank "New document 1" | Starting Tutorial Mode while it was already running opened a blank window in the running app, and only the first window of a run brought the lesson drawing back. Now a second launch raises the window with the lesson drawing; any new blank window gets the drawing if it isn't open anywhere; and the panel shows "This window doesn't have the lesson drawing. Open it" otherwise |
+| 21 | Closing one of two Inkscape windows quits the whole app (found while testing #20, already in the 2026-12-03 build) | Not fixed yet |

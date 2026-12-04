@@ -107,6 +107,7 @@
 #include "ui/dialog/font-substitution.h"  // Warn user about font substitution.
 #include "ui/dialog/startup.h"
 #include "ui/dialog/tmr-start-menu.h"  // TMR: "Choose how it looks" start menu
+#include "tutorial/tutorial-manager.h"  // TMR: a second launch raises the lesson drawing
 #include "ui/interface.h"                 // sp_ui_error_dialog
 #include "ui/shortcuts.h"           // Shortcuts... init
 #include "ui/tools/shortcuts.h"
@@ -1111,6 +1112,13 @@ InkscapeApplication::on_activate()
         }
     }
 #endif
+
+    // TMR fork: starting Tutorial Mode again while it is running (a second click on the shortcut)
+    // brings the lesson drawing to the front instead of opening a blank window beside it.
+    if (_with_gui && !_use_pipe && gtk_app() && get_number_of_windows() > 0 &&
+        Inkscape::Tutorial::Manager::get().present_lesson_drawing()) {
+        return;
+    }
 
     std::string output;
 

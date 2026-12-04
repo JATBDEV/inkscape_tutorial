@@ -329,17 +329,34 @@ struct Runner
         auto lesson_id = with_file->id;
         Glib::signal_timeout().connect_once(
             [this, lesson_id] {
-                // A restart leaves the learner in a blank drawing.
+                // A second launch of the app (or File > New) opens a blank window while the lesson
+                // drawing is still open: that window must be left alone.
                 auto app = InkscapeApplication::instance();
+                auto lesson_dt = dt();
                 if (auto blank = app->document_new()) app->window_open(blank);
+                auto blank_dt = dt();
+                Manager::get().resume(blank_dt, false);
+                auto doc = blank_dt ? blank_dt->getDocument() : nullptr;
+                if (doc && !doc->getDocumentFilename()) {
+                    ++pass;
+                    log("  PASS a new blank window is left alone while the lesson drawing is open");
+                } else {
+                    ++fail;
+                    log("  FAIL a new blank window was given the lesson drawing although it was already open");
+                }
+                // A restart (or closing the drawing) leaves the learner in a blank drawing only.
+                if (lesson_dt && lesson_dt->getInkscapeWindow() && lesson_dt != blank_dt) {
+                    lesson_dt->getDocument()->setModifiedSinceSave(false); // no "save changes?" box
+                    app->destroy_window(lesson_dt->getInkscapeWindow());
+                }
                 Glib::signal_timeout().connect_once(
-                    [this, lesson_id] {
-                        Manager::get().resume(dt());
+                    [this, lesson_id, blank_dt] {
+                        Manager::get().resume(blank_dt, false); // the blank window that is left
                         Glib::signal_timeout().connect_once(
-                            [this, lesson_id] {
+                            [this, lesson_id, blank_dt] {
                                 auto &mm = Manager::get();
                                 auto lesson = mm.find_lesson(lesson_id);
-                                auto doc = dt() ? dt()->getDocument() : nullptr;
+                                auto doc = blank_dt ? blank_dt->getDocument() : nullptr;
                                 bool step_kept = mm.current() && mm.current()->id == lesson_id && mm.current_step() == 2;
                                 // The starter drawing has the objects the next steps name.
                                 bool drawing_back = false;

@@ -68,6 +68,7 @@ private:
     Gtk::Button _demo_btn;
     Gtk::Button _hint_btn;
     Gtk::Button _continue_btn; // read-only or unchecked steps only
+    Gtk::Button _drawing_btn;  // this window lacks the lesson drawing: open it / go to it
     Gtk::Box _hint_card{Gtk::ORIENTATION_VERTICAL};
     Gtk::Label _hint_title;
     Gtk::Label _hint_text;
@@ -97,6 +98,7 @@ private:
     std::string _shown_lesson;
     int _shown_step = -1;
     sigc::connection _tick;
+    sigc::connection _resume_idle; // brings a half-done lesson's drawing back into this window
     sigc::connection _auto_next; // moves on shortly after a step passes
     sigc::connection _changed;
 };
